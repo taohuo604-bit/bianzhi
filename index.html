@@ -39,6 +39,8 @@
   }
   button,[role="button"],select,input,textarea{ font:inherit; }
   button{ min-height:48px; cursor:pointer; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  img{ max-width:100%; }
   input,select,textarea{ min-height:48px; }
   .wrap{ max-width:1060px; margin:0 auto; padding:0 14px 48px; }
 
@@ -84,6 +86,29 @@
   section.page{ display:none; padding-top:12px; }
   section.page.on{ display:block; }
 
+  /* 首页大菜单 + 子页返回键 */
+  .backbtn{
+    display:inline-flex; align-items:center; gap:6px; border:1.5px solid var(--line);
+    background:var(--card); color:var(--ink); border-radius:999px; padding:12px 24px;
+    font-size:1.2rem; font-weight:800; margin-bottom:8px; min-height:54px;
+  }
+  .pagetitle{ font-size:1.55rem; font-weight:900; margin:4px 0 14px; }
+  .bigbtn{ width:100%; min-height:62px; font-size:1.25rem; border-radius:16px; margin-bottom:12px; }
+  #bigTextBtn{ font-size:1.1rem; padding:12px 22px; }
+  .menu{ display:flex; flex-direction:column; gap:12px; margin-top:14px; }
+  .menu button{
+    display:flex; align-items:center; gap:16px; text-align:left; width:100%;
+    background:var(--card); border:1.5px solid var(--line); border-radius:18px;
+    padding:18px; font-size:1.45rem; font-weight:900; color:var(--ink);
+    box-shadow:var(--shadow); min-height:86px;
+  }
+  .menu button:active{ transform:scale(.99); }
+  .menu button > span:last-child{ min-width:0; overflow-wrap:anywhere; }
+  .menu .ic{ flex:none; width:48px; height:48px; color:var(--accent); }
+  .menu .ic svg{ width:100%; height:100%; display:block; }
+  .menu .sub2{ display:block; font-size:.95rem; font-weight:400; color:var(--ink2); margin-top:3px; }
+  .card .thumb{ aspect-ratio:4/3; }
+
   .viewswitch{ display:flex; gap:8px; margin:6px 0 14px; }
   .viewswitch button{
     flex:1; border:1.5px solid var(--line); background:var(--card); color:var(--ink);
@@ -99,8 +124,8 @@
   .toolbar input[type="search"]{ flex:1 1 170px; }
   .toolbar select{ flex:0 1 auto; }
 
-  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:14px; }
-  @media (min-width:760px){ .grid{ grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); } }
+  .grid{ display:grid; grid-template-columns:1fr; gap:16px; }
+  @media (min-width:600px){ .grid{ grid-template-columns:repeat(2,1fr); } }
   .card{
     background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius);
     overflow:hidden; box-shadow:var(--shadow); text-align:left; padding:0; width:100%;
@@ -111,25 +136,40 @@
     position:absolute; inset:0;
     background-image:repeating-linear-gradient(0deg, rgba(255,255,255,.20) 0 3px, transparent 3px 12px), repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 3px, transparent 3px 12px);
   }
-  .thumb .glyph{ font-size:3rem; font-weight:900; color:rgba(255,255,255,.92); text-shadow:0 2px 8px rgba(0,0,0,.25); position:relative; }
+  .thumb .glyph{ font-size:3rem; font-weight:900; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.35); position:relative; background:rgba(43,25,15,.30); width:1.9em; height:1.9em; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; }
   .thumb .favmark{ position:absolute; top:8px; right:10px; font-size:1.3rem; color:#e8a13a; text-shadow:0 1px 4px rgba(0,0,0,.4); }
   .card .body{ padding:10px 12px 12px; }
-  .card .name{ font-weight:800; font-size:1.05rem; line-height:1.35; }
+  .card .name{ font-weight:800; font-size:1.3rem; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.7em; overflow-wrap:anywhere; }
   .card .meta{ color:var(--ink2); font-size:.88rem; margin-top:3px; line-height:1.5; }
-  .qtyline{ margin-top:6px; font-size:.92rem; font-weight:700; }
+  .qtyline{ margin-top:6px; font-size:1.05rem; font-weight:700; }
   .qtyline .left{ color:var(--good); }
 
   /* shelf */
   .shelf{ margin-bottom:26px; }
   .shelf-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:0 8px; }
   @media (min-width:760px){ .shelf-row{ grid-template-columns:repeat(4,1fr); } }
-  .shelf-item{ background:none; border:none; padding:0; text-align:center; min-height:0; }
-  .shelf-item .thumb{ border-radius:12px; border:1.5px solid var(--line); box-shadow:0 6px 8px rgba(60,35,20,.18); }
+  .shelf-item{ background:none; border:none; padding:0; text-align:center; min-height:0; display:flex; flex-direction:column; width:100%; color:var(--ink); }
+  .shelf-item .thumb{ border-radius:12px; border:1.5px solid var(--line); box-shadow:0 6px 8px rgba(60,35,20,.18); width:100%; flex:none; }
   .shelf-item .plate{
-    margin-top:7px; background:var(--card); border:1.5px solid var(--line); border-radius:8px;
-    padding:4px 6px; font-size:.85rem; font-weight:700; line-height:1.35;
+    display:block; margin-top:8px; background:var(--card); border:1.5px solid var(--line); border-radius:10px;
+    padding:8px 6px 9px; text-align:center; width:100%;
   }
-  .shelf-item .plate span{ display:block; color:var(--ink2); font-weight:400; font-size:.78rem; }
+  .shelf-item .plate .pname{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:1rem; font-weight:800; line-height:1.3; min-height:2.6em; overflow-wrap:anywhere; }
+  .shelf-item .plate .pcount{ display:block; color:var(--ink2); font-weight:400; font-size:.82rem; margin-top:3px; line-height:1.3; white-space:nowrap; }
+
+  /* 主页展示柜：一排横滑 */
+  .showcase{ margin-top:4px; }
+  .showcase h2{ font-size:1.55rem; font-weight:900; margin:2px 0 10px; }
+  .sc-row{ display:flex; gap:12px; overflow-x:auto; padding:6px 4px 14px; margin:0 -4px; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity; scrollbar-width:none; }
+  .sc-row::-webkit-scrollbar{ display:none; }
+  .sc-item{
+    flex:0 0 8.8rem; width:8.8rem; background:var(--card); border:1.5px solid var(--line); border-radius:14px;
+    padding:8px; text-align:center; color:var(--ink); box-shadow:var(--shadow); scroll-snap-align:start; min-height:0;
+    display:flex; flex-direction:column;
+  }
+  .sc-item .thumb{ border-radius:10px; width:100%; flex:none; }
+  .sc-item .sc-name{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:7px; font-weight:800; font-size:1rem; line-height:1.3; min-height:2.6em; overflow-wrap:anywhere; }
+  .sc-item .sc-pin{ display:inline-block; margin-top:auto; align-self:center; background:var(--accent); color:var(--accent-ink); font-size:.75rem; font-weight:800; border-radius:999px; padding:1px 9px; }
   .board{
     height:16px; margin-top:10px; border-radius:4px;
     background:linear-gradient(180deg, var(--wood), var(--wood2));
@@ -142,18 +182,20 @@
     padding:14px; box-shadow:var(--shadow);
   }
   .row .head{ display:flex; align-items:center; gap:12px; }
+  .row .head > div{ min-width:0; }
+  .row .head .btn{ flex:none; }
   .swatch{ width:52px; height:52px; border-radius:50%; flex:none; border:2px solid var(--line); overflow:hidden; position:relative; }
-  .swatch img{ width:100%; height:100%; object-fit:cover; }
+  .swatch img{ width:100%; height:100%; object-fit:cover; position:relative; z-index:1; display:block; }
   .swatch::after{ content:""; position:absolute; inset:0; background:repeating-linear-gradient(0deg, rgba(255,255,255,.18) 0 2px, transparent 2px 8px); }
-  .row .title{ font-weight:800; font-size:1.1rem; }
-  .row .desc{ color:var(--ink2); font-size:.95rem; margin-top:2px; line-height:1.55; }
-  .amount{ margin-left:auto; text-align:right; flex:none; }
-  .amount .num{ font-size:1.6rem; font-weight:900; }
+  .row .title{ font-weight:800; font-size:1.1rem; overflow-wrap:anywhere; line-height:1.4; }
+  .row .desc{ color:var(--ink2); font-size:.95rem; margin-top:2px; line-height:1.55; overflow-wrap:anywhere; }
+  .amount{ margin-left:auto; text-align:right; flex:none; max-width:46%; }
+  .amount .num{ font-size:clamp(1.3rem, 6vw, 1.6rem); font-weight:900; white-space:nowrap; }
   .amount .unit{ color:var(--ink2); font-weight:700; }
   .amount.low .num{ color:var(--bad); }
   .lowtag{ display:inline-block; background:var(--bad); color:#fff; font-size:.8rem; font-weight:800; border-radius:999px; padding:2px 10px; margin-top:2px; }
-  .stepper{ display:flex; gap:8px; margin-top:12px; }
-  .stepper button{ flex:1; border-radius:12px; border:1.5px solid var(--line); background:var(--chip); color:var(--ink); font-weight:800; font-size:1rem; padding:10px; }
+  .stepper{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .stepper button{ border-radius:12px; border:1.5px solid var(--line); background:var(--chip); color:var(--ink); font-weight:800; font-size:1rem; padding:10px; min-height:52px; }
   .stepper button.plus{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
 
   .tag{ display:inline-block; background:var(--chip); border-radius:999px; padding:3px 11px; font-size:.85rem; font-weight:700; margin:2px 4px 2px 0; }
@@ -162,6 +204,7 @@
   @media (prefers-color-scheme: dark){ .tag.good{ background:#23402c; } }
 
   .actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .actions > *{ flex:1 1 45%; }
   .empty{
     text-align:center; color:var(--ink2); padding:38px 16px; font-size:1.05rem; line-height:1.7;
     background:var(--card); border:1.5px dashed var(--line); border-radius:var(--radius);
@@ -169,16 +212,16 @@
   .secttl{ font-size:1.25rem; font-weight:900; margin:22px 0 10px; }
   .secttl:first-child{ margin-top:4px; }
 
-  .giftgroup h3{ margin:18px 0 8px; font-size:1.1rem; }
+  .giftgroup h3{ margin:18px 0 8px; font-size:1.1rem; overflow-wrap:anywhere; line-height:1.45; }
   .seg{ display:flex; gap:8px; margin-bottom:12px; }
   .seg button{ flex:1; border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; font-weight:800; padding:10px; }
   .seg button.on{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
 
   /* modal */
-  .mask{ display:none; position:fixed; inset:0; background:rgba(20,12,8,.55); z-index:50; overflow-y:auto; padding:16px 10px calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+  .mask{ display:none; position:fixed; inset:0; background:rgba(20,12,8,.55); z-index:50; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:max(16px, env(safe-area-inset-top,0px)) 10px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
   .mask.show{ display:block; }
-  .sheet{ background:var(--card); color:var(--ink); border-radius:20px; max-width:560px; margin:0 auto; padding:20px 18px 22px; }
-  .sheet h2{ margin:0 0 14px; font-size:1.3rem; }
+  .sheet{ background:var(--card); color:var(--ink); border-radius:20px; max-width:560px; margin:0 auto 8px; padding:20px 18px 22px; }
+  .sheet h2{ margin:0 0 14px; font-size:1.3rem; overflow-wrap:anywhere; line-height:1.4; }
   .sheet label{ display:block; font-weight:700; margin:14px 0 6px; font-size:1rem; }
   .sheet input,.sheet select,.sheet textarea{
     width:100%; border:1.5px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); padding:11px 12px;
@@ -186,11 +229,13 @@
   .sheet textarea{ min-height:76px; resize:vertical; }
   .sheet .btnrow{ display:flex; gap:10px; margin-top:20px; }
   .sheet .btnrow .btn{ flex:1; }
-  .preview{ width:100%; border-radius:14px; margin-top:8px; display:none; }
-  .detailimg{ width:100%; border-radius:14px; aspect-ratio:1/1; object-fit:cover; display:block; }
-  .detailpat{ width:100%; border-radius:14px; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+  .preview{ width:100%; border-radius:14px; margin-top:8px; display:none; aspect-ratio:4/3; object-fit:cover; }
+  .detailimg{ width:100%; border-radius:14px; aspect-ratio:4/3; object-fit:cover; display:block; }
+  .detailpat{ width:100%; border-radius:14px; aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
   .kv{ display:flex; gap:8px; padding:9px 0; border-bottom:1px solid var(--line); font-size:1rem; }
   .kv b{ flex:0 0 5.2em; color:var(--ink2); font-weight:700; }
+  .kv span{ min-width:0; overflow-wrap:anywhere; }
+  .tutimg{ width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:12px; margin-bottom:10px; display:block; }
   .colorhit{ display:flex; align-items:center; gap:10px; margin-top:8px; font-weight:700; }
   .colorhit .swatch{ width:40px; height:40px; }
   .hint{ color:var(--ink2); font-size:.9rem; line-height:1.55; margin-top:6px; }
@@ -203,6 +248,14 @@
   }
   .toast.show{ display:block; }
   .checkline{ display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); font-size:1.05rem; }
+  .checkline span{ flex:1; min-width:0; overflow-wrap:anywhere; }
+  .checkline:last-child{ border-bottom:none; }
+  #findToggle, #calcToggle, #copyShopBtn{ width:100%; }
+  #bigTextBtn{ white-space:nowrap; }
+  @media (max-width:560px){
+    .toolbar select{ flex:1 1 42%; }
+    .toolbar input[type="search"]{ min-width:0; }
+  }
   .checkline input[type="checkbox"]{ width:28px; height:28px; min-height:28px; accent-color:var(--accent); flex:none; }
   .checkline.done span{ text-decoration:line-through; color:var(--ink2); }
   .checkline .del{ margin-left:auto; }
@@ -213,77 +266,92 @@
   <header class="top">
     <div>
       <h1>编织展示库</h1>
-      <div class="sub">作品、毛线、想做清单，一家人打开同一个页面看到同一份</div>
     </div>
     <div class="top-actions">
       <button class="btn" id="bigTextBtn" type="button">大字：关</button>
-      <button class="btn" id="backupBtn" type="button">备份 / 恢复</button>
     </div>
   </header>
 
   <div id="connBanner"></div>
   <div id="reminders"></div>
 
-  <nav class="tabs" id="mainTabs">
-    <button type="button" data-tab="works" class="on">作品展示</button>
-    <button type="button" data-tab="yarn">毛线库存</button>
-    <button type="button" data-tab="wish">想做清单</button>
-    <button type="button" data-tab="shop">采购清单</button>
-    <button type="button" data-tab="tut">教程收藏</button>
-  </nav>
-
-  <!-- 作品 -->
-  <section class="page on" id="page-works">
-    <div class="viewswitch" id="viewSwitch">
-      <button type="button" data-view="gallery" class="on">画廊</button>
-      <button type="button" data-view="shelf">展示架</button>
-      <button type="button" data-view="gifts">送人</button>
+  <!-- 首页：大菜单 -->
+  <section class="page on" id="page-home">
+    <div class="showcase">
+      <h2>展示柜</h2>
+      <div id="showcaseBox"></div>
     </div>
-
-    <div id="worksBrowse">
-      <div class="toolbar">
-        <input type="search" id="searchInput" placeholder="搜作品名字、标签…" />
-        <select id="catFilter" aria-label="分类筛选">
-          <option value="">全部分类</option>
-        </select>
-        <select id="sortSel" aria-label="排序">
-          <option value="new">最新在前</option>
-          <option value="old">最早在前</option>
-          <option value="likes">点赞最多</option>
-          <option value="name">按名字</option>
-        </select>
-        <button class="btn primary" id="addWorkBtn" type="button">＋ 添加作品</button>
-      </div>
-      <div id="galleryBox"></div>
-      <div id="shelfBox" style="display:none"></div>
+    <nav class="menu">
+      <button type="button" data-goto="works"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="36" height="30" rx="4"/><circle cx="17" cy="19" r="3.5"/><path d="M8 35 L20 25 L28 31 L34 26 L40 31"/></svg></span><span>看作品<span class="sub2">织好的东西都在这儿</span></span></button>
+      <button type="button" data-goto="shelf"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15 H43"/><path d="M5 36 H43"/><rect x="13" y="7" width="7" height="8"/><rect x="28" y="7" width="7" height="8"/><rect x="17" y="28" width="7" height="8"/><rect x="30" y="28" width="7" height="8"/></svg></span><span>展示架<span class="sub2">把作品摆起来看</span></span></button>
+      <button type="button" data-goto="yarn"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="16"/><path d="M10 17 Q24 25 38 17"/><path d="M9 26 Q24 34 39 26"/><path d="M17 10 Q23 24 17 38"/></svg></span><span>毛线库存<span class="sub2">每种线还剩多少</span></span></button>
+      <button type="button" data-goto="wish"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 41 C11 32 7.5 24 7.5 17.5 C7.5 11.5 11.5 8 16.5 8 C20 8 22.5 9.8 24 12.5 C25.5 9.8 28 8 31.5 8 C36.5 8 40.5 11.5 40.5 17.5 C40.5 24 37 32 24 41 Z"/></svg></span><span>想做的<span class="sub2">记下想织的东西</span></span></button>
+      <button type="button" data-goto="shop"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19 H39 L36 39 H12 Z"/><path d="M17 19 C17 10 31 10 31 19"/><path d="M18 26 V33"/><path d="M24 26 V33"/><path d="M30 26 V33"/></svg></span><span>要买的线<span class="sub2">缺什么线一目了然</span></span></button>
+      <button type="button" data-goto="gifts"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="20" width="28" height="19"/><rect x="7" y="12" width="34" height="8"/><path d="M24 12 V39"/><circle cx="17.5" cy="7.5" r="3.5"/><circle cx="30.5" cy="7.5" r="3.5"/></svg></span><span>送给谁了<span class="sub2">送出去的都记着</span></span></button>
+      <button type="button" data-goto="tut"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="6" width="24" height="36" rx="2"/><path d="M24 6 V42"/></svg></span><span>编织教程<span class="sub2">存好的教程在这看</span></span></button>
+    </nav>
+    <div style="margin-top:24px; text-align:center">
+      <button class="btn small" id="backupBtn" type="button">备份 / 恢复</button>
     </div>
+  </section>
 
-    <div id="giftsBox" style="display:none">
-      <div class="seg" id="giftSeg">
-        <button type="button" data-g="person" class="on">按人看</button>
-        <button type="button" data-g="work">按作品看</button>
-        <button type="button" data-g="all">全部记录</button>
-      </div>
-      <div id="giftList"></div>
+  <!-- 看作品 -->
+  <section class="page" id="page-works">
+    <button class="backbtn" type="button" data-back>← 返回</button>
+    <h2 class="pagetitle">看作品</h2>
+    <button class="btn primary bigbtn" id="addWorkBtn" type="button">＋ 添加作品</button>
+    <button class="btn" id="findToggle" type="button" style="margin-bottom:12px">找一找（按名字找作品）</button>
+    <div class="toolbar" id="findPanel" style="display:none">
+      <input type="search" id="searchInput" placeholder="打作品的名字…" />
+      <select id="catFilter" aria-label="分类筛选">
+        <option value="">全部分类</option>
+      </select>
+      <select id="sortSel" aria-label="排序">
+        <option value="new">最新在前</option>
+        <option value="old">最早在前</option>
+        <option value="likes">点赞最多</option>
+        <option value="name">按名字</option>
+      </select>
     </div>
+    <div id="galleryBox"></div>
+  </section>
+
+  <!-- 展示架 -->
+  <section class="page" id="page-shelf">
+    <button class="backbtn" type="button" data-back>← 返回</button>
+    <h2 class="pagetitle">展示架</h2>
+    <div id="shelfBox"></div>
+  </section>
+
+  <!-- 送给谁了 -->
+  <section class="page" id="page-gifts">
+    <button class="backbtn" type="button" data-back>← 返回</button>
+    <h2 class="pagetitle">送给谁了</h2>
+    <div class="seg" id="giftSeg">
+      <button type="button" data-g="person" class="on">按人看</button>
+      <button type="button" data-g="work">按作品看</button>
+      <button type="button" data-g="all">全部</button>
+    </div>
+    <div id="giftList"></div>
   </section>
 
   <!-- 毛线库存 -->
   <section class="page" id="page-yarn">
-    <div class="toolbar">
-      <button class="btn primary" id="addYarnBtn" type="button">＋ 添加毛线</button>
-    </div>
+    <button class="backbtn" type="button" data-back>← 返回</button>
+    <h2 class="pagetitle">毛线库存</h2>
+    <button class="btn primary bigbtn" id="addYarnBtn" type="button">＋ 加一种线</button>
     <div class="list" id="yarnList"></div>
   </section>
 
-  <!-- 想做清单 -->
+  <!-- 想做的 -->
   <section class="page" id="page-wish">
-    <div class="toolbar">
-      <button class="btn primary" id="addWishBtn" type="button">＋ 添加想做的</button>
-    </div>
+    <button class="backbtn" type="button" data-back>← 返回</button>
+    <h2 class="pagetitle">想做的</h2>
+    <button class="btn primary bigbtn" id="addWishBtn" type="button">＋ 加一件想做的</button>
     <div class="list" id="wishList"></div>
 
-    <h2 class="secttl">线够不够 · 计算器</h2>
+    <button class="btn" id="calcToggle" type="button" style="margin-top:18px">算一算：线够不够</button>
+    <div id="calcPanel" style="display:none; margin-top:12px">
     <div class="row">
       <div class="desc" style="color:var(--ink2); margin-bottom:12px">选要织的东西和手里的颜色，马上算出够不够、还差几团。参考用量可以改，改完自动记住。</div>
       <div class="calcgrid" id="calcRefs"></div>
@@ -293,28 +361,31 @@
       <select id="calcYarn" style="width:100%; border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); padding:11px 12px"></select>
       <div id="calcOut" style="margin-top:14px; font-size:1.1rem; font-weight:800"></div>
     </div>
-  </section>
-
-  <!-- 采购清单 -->
-  <section class="page" id="page-shop">
-    <div class="toolbar">
-      <button class="btn primary" id="addShopBtn" type="button">＋ 手动添加</button>
-      <button class="btn" id="copyShopBtn" type="button">一键复制清单</button>
     </div>
-    <h2 class="secttl">自动汇总（缺的线）</h2>
-    <div id="shopAuto"></div>
-    <h2 class="secttl">我的清单</h2>
-    <div class="row" id="shopManual"></div>
   </section>
 
-  <!-- 教程收藏 -->
+  <!-- 要买的线 -->
+  <section class="page" id="page-shop">
+    <button class="backbtn" type="button" data-back>← 返回</button>
+    <h2 class="pagetitle">要买的线</h2>
+    <button class="btn primary bigbtn" id="addShopBtn" type="button">＋ 添加要买的</button>
+    <h2 class="secttl">缺这些线（自动算出来的）</h2>
+    <div id="shopAuto"></div>
+    <h2 class="secttl">我自己记下的</h2>
+    <div class="row" id="shopManual"></div>
+    <button class="btn" id="copyShopBtn" type="button" style="margin-top:14px">复制清单，发给家人看</button>
+  </section>
+
+  <!-- 编织教程 -->
   <section class="page" id="page-tut">
+    <button class="backbtn" type="button" data-back>← 返回</button>
+    <h2 class="pagetitle">编织教程</h2>
+    <button class="btn primary bigbtn" id="addTutBtn" type="button">＋ 添加教程</button>
     <div class="toolbar">
       <select id="tutCatFilter" aria-label="教程分类" style="border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); padding:10px 12px">
         <option value="">全部分类</option>
         <option>玩偶</option><option>围巾</option><option>帽子</option><option>毛衣</option><option>毯子</option><option>基础针法</option><option>其他</option>
       </select>
-      <button class="btn primary" id="addTutBtn" type="button">＋ 添加教程</button>
     </div>
     <div class="list" id="tutList"></div>
   </section>
@@ -334,7 +405,7 @@
 <div class="mask" id="backupMask">
   <div class="sheet">
     <h2>备份 / 恢复</h2>
-    <p class="hint">导出会把作品、库存、想做清单、采购清单、教程和送出记录全部存成一个文件，换手机或误删时可以导回来恢复。</p>
+    <p class="hint">导出会把作品、毛线、想做的、要买的线、教程和送给谁了全部存成一个文件，换手机或误删时可以导回来恢复。</p>
     <div class="btnrow" style="display:flex; gap:10px; margin-top:16px">
       <button class="btn primary" id="exportBtn" type="button" style="flex:1">导出备份文件</button>
     </div>
@@ -375,17 +446,23 @@ function toast(msg){
 }
 function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 var confirmCb = null;
+function refreshScrollLock(){
+  document.body.style.overflow = document.querySelector(".mask.show") ? "hidden" : "";
+}
 function askConfirm(msg, cb){
   document.querySelector("#confirmMsg").textContent = msg;
   confirmCb = cb;
   document.querySelector("#confirmMask").classList.add("show");
+  refreshScrollLock();
 }
 document.querySelector("#confirmNo").addEventListener("click", function(){
   document.querySelector("#confirmMask").classList.remove("show"); confirmCb = null;
+  refreshScrollLock();
 });
 document.querySelector("#confirmYes").addEventListener("click", function(){
   document.querySelector("#confirmMask").classList.remove("show");
   var cb = confirmCb; confirmCb = null;
+  refreshScrollLock();
   if (cb) cb();
 });
 
@@ -603,36 +680,49 @@ function allShortages(){
 /* ============ 提醒条 ============ */
 function renderReminders(){
   var box = $("#reminders");
+  if (!gotData){ box.classList.remove("show"); box.innerHTML = ""; return; }
   var lows = lowYarns(), open = openWishes();
-  if (!gotData || (!lows.length && !open.length)){ box.classList.remove("show"); box.innerHTML=""; return; }
-  var html = "";
-  if (lows.length) html += '<button type="button" class="remind" data-goto="yarn"><span class="dot" style="background:var(--bad)"></span>' + lows.length + ' 种线快没了：' + lows.map(function(y){ return esc(y.name) + ' 只剩 ' + fmtAmt(y.amount) + esc(y.unit||"团"); }).join("、") + '<span class="go">去看看 ›</span></button>';
-  if (open.length) html += '<button type="button" class="remind" data-goto="wish"><span class="dot" style="background:#d9a92c"></span>想做清单还有 ' + open.length + ' 件没做：' + open.map(function(w){ return esc(w.name); }).join("、") + '<span class="go">去看看 ›</span></button>';
-  box.innerHTML = html;
+  var html = "", target = "", dotColor = "var(--bad)";
+  if (lows.length){
+    var y0 = lows[0];
+    html = esc(y0.name) + '线快没了，只剩 ' + fmtAmt(y0.amount) + ' ' + esc(y0.unit || "团") + (lows.length > 1 ? '（还有 ' + (lows.length - 1) + ' 种线也不多了）' : '');
+    target = "yarn";
+  } else if (open.length){
+    html = '想做的还有 ' + open.length + ' 件没做：' + esc(open[0].name) + (open.length > 1 ? ' 等' : '');
+    target = "wish";
+    dotColor = "#d9a92c";
+  } else { box.classList.remove("show"); box.innerHTML = ""; return; }
+  box.innerHTML = '<button type="button" class="remind" data-goto="' + target + '"><span class="dot" style="background:' + dotColor + '"></span>' + html + '<span class="go">去看看 ›</span></button>';
   box.classList.add("show");
-  box.querySelectorAll("[data-goto]").forEach(function(b){
-    b.addEventListener("click", function(){ switchTab(b.getAttribute("data-goto")); window.scrollTo({top:0, behavior:"smooth"}); });
-  });
+  box.querySelector("[data-goto]").addEventListener("click", function(){ showPage(target); });
 }
 
-/* ============ 页签 ============ */
-function switchTab(tab){
-  document.querySelectorAll("#mainTabs button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab") === tab); });
-  ["works","yarn","wish","shop","tut"].forEach(function(t){ $("#page-"+t).classList.toggle("on", t === tab); });
+/* ============ 页面切换 ============ */
+function showPage(p){
+  ["home","works","shelf","gifts","yarn","wish","shop","tut"].forEach(function(t){
+    var el = document.getElementById("page-" + t);
+    if (el) el.classList.toggle("on", t === p);
+  });
+  window.scrollTo(0, 0);
+  if (p === "gifts") renderGifts();
 }
-document.querySelectorAll("#mainTabs button").forEach(function(b){
-  b.addEventListener("click", function(){ switchTab(b.getAttribute("data-tab")); });
+document.querySelectorAll("#page-home [data-goto]").forEach(function(b){
+  b.addEventListener("click", function(){ showPage(b.getAttribute("data-goto")); });
+});
+document.querySelectorAll("[data-back]").forEach(function(b){
+  b.addEventListener("click", function(){ showPage("home"); });
+});
+$("#findToggle").addEventListener("click", function(){
+  var p = $("#findPanel");
+  p.style.display = p.style.display === "none" ? "" : "none";
+});
+$("#calcToggle").addEventListener("click", function(){
+  var p = $("#calcPanel");
+  p.style.display = p.style.display === "none" ? "" : "none";
 });
 
-/* ============ 作品：画廊 / 展示架 / 送人 ============ */
-var curView = "gallery", giftMode = "person";
-document.querySelectorAll("#viewSwitch button").forEach(function(b){
-  b.addEventListener("click", function(){
-    curView = b.getAttribute("data-view");
-    document.querySelectorAll("#viewSwitch button").forEach(function(x){ x.classList.toggle("on", x === b); });
-    renderWorks();
-  });
-});
+/* ============ 作品：看作品 / 展示架 / 送给谁了 ============ */
+var giftMode = "person";
 document.querySelectorAll("#giftSeg button").forEach(function(b){
   b.addEventListener("click", function(){
     giftMode = b.getAttribute("data-g");
@@ -673,17 +763,12 @@ function thumbHTML(w, glyphSize){
 function workCard(w){
   var left = remainingOf(w);
   return '<button type="button" class="card" data-work="' + w._id + '">'
-    + '<span class="thumb">' + thumbHTML(w) + (w.fav ? '<span class="favmark">★</span>' : '') + '</span>'
+    + '<span class="thumb">' + thumbHTML(w) + '</span>'
     + '<span class="body" style="display:block"><span class="name">' + esc(w.name) + '</span>'
-    + '<span class="meta" style="display:block">' + esc(w.cat||"") + (w.date ? ' · ' + esc(w.date) : '') + ' · ♥ ' + num(w.likes) + '</span>'
     + '<span class="qtyline" style="display:block">做了 ' + num(w.made) + ' 个 · 送出 ' + giftedQty(w._id) + ' 个 · <span class="left">还剩 ' + left + ' 个</span></span>'
     + '</span></button>';
 }
 function renderWorks(){
-  var isGift = curView === "gifts";
-  $("#worksBrowse").style.display = isGift ? "none" : "";
-  $("#giftsBox").style.display = isGift ? "" : "none";
-  if (isGift){ renderGifts(); return; }
   var list = filteredWorks();
   var catSel = $("#catFilter");
   var cats = {};
@@ -694,7 +779,7 @@ function renderWorks(){
   var g = $("#galleryBox"), s = $("#shelfBox");
   if (!list.length){
     g.innerHTML = '<div class="empty">还没有作品。<br>点上面「＋ 添加作品」，把织好的东西放进来。</div>';
-    s.innerHTML = "";
+    s.innerHTML = '<div class="empty">还没有作品。<br>先去「看作品」里添加，作品会自动摆到架子上。</div>';
   } else {
     g.innerHTML = '<div class="grid">' + list.map(workCard).join("") + '</div>';
     var per = window.innerWidth >= 760 ? 4 : 3;
@@ -702,15 +787,33 @@ function renderWorks(){
     for (var i=0;i<list.length;i+=per){
       var chunk = list.slice(i, i+per);
       rows += '<div class="shelf"><div class="shelf-row">' + chunk.map(function(w){
-        return '<button type="button" class="shelf-item" data-work="' + w._id + '"><span class="thumb" style="display:flex">' + thumbHTML(w, "2.2rem") + '</span><span class="plate">' + esc(w.name) + '<span>' + esc(w.cat||"") + ' · 还剩 ' + remainingOf(w) + ' 个</span></span></button>';
+        return '<button type="button" class="shelf-item" data-work="' + w._id + '"><span class="thumb" style="display:flex">' + thumbHTML(w, "2.2rem") + '</span><span class="plate"><span class="pname">' + esc(w.name) + '</span><span class="pcount">还剩 ' + remainingOf(w) + ' 个</span></span></button>';
       }).join("") + '</div><div class="board"></div></div>';
     }
     s.innerHTML = rows;
   }
-  g.style.display = curView === "gallery" ? "" : "none";
-  s.style.display = curView === "shelf" ? "" : "none";
   document.querySelectorAll("[data-work]").forEach(function(el){
     el.addEventListener("click", function(){ openDetail(el.getAttribute("data-work")); });
+  });
+}
+
+/* ============ 主页展示柜（一排横滑，置顶在前） ============ */
+function renderShowcase(){
+  var box = $("#showcaseBox");
+  var list = entries(state.works).slice().sort(function(a,b){
+    var pa = a.pinned ? 1 : 0, pb = b.pinned ? 1 : 0;
+    if (pa !== pb) return pb - pa;
+    return num(b.createdAt) - num(a.createdAt);
+  });
+  if (!list.length){
+    box.innerHTML = '<div class="empty">展示柜还空着。<br>先去「看作品」里添加一件作品，就会摆到这里。</div>';
+    return;
+  }
+  box.innerHTML = '<div class="sc-row">' + list.map(function(w){
+    return '<button type="button" class="sc-item" data-scwork="' + w._id + '"><span class="thumb" style="display:flex">' + thumbHTML(w, "2rem") + '</span><span class="sc-name">' + esc(w.name) + '</span>' + (w.pinned ? '<span class="sc-pin">置顶</span>' : '') + '</button>';
+  }).join("") + '</div>' + (list.length > 2 ? '<div class="hint" style="text-align:center; margin-top:2px">← 按住这一排往左滑，能看更多 →</div>' : '');
+  box.querySelectorAll("[data-scwork]").forEach(function(el){
+    el.addEventListener("click", function(){ openDetail(el.getAttribute("data-scwork")); });
   });
 }
 
@@ -718,7 +821,7 @@ function renderWorks(){
 function renderGifts(){
   var box = $("#giftList");
   var gifts = entries(state.gifts).slice().sort(function(a,b){ return String(b.date||"").localeCompare(String(a.date||"")); });
-  if (!gifts.length){ box.innerHTML = '<div class="empty">还没有送出记录。<br>打开任意一件作品，点「记一笔送出」就能记下来。</div>'; return; }
+  if (!gifts.length){ box.innerHTML = '<div class="empty">还没有送过谁。<br>打开任意一件作品，点「记一笔送出」就能记下来。</div>'; return; }
   if (giftMode === "all"){
     box.innerHTML = '<div class="list">' + gifts.map(function(g){
       return '<div class="row"><div class="head"><div><div class="title">' + esc(g.workName) + '</div><div class="desc">送给 ' + esc(g.person) + ' · ' + num(g.qty) + ' 个 · ' + esc(g.date||"") + '</div></div>'
@@ -749,7 +852,7 @@ function renderGifts(){
   }
   box.querySelectorAll("[data-delgift]").forEach(function(b){
     b.addEventListener("click", function(){
-      askConfirm("删掉这条送出记录？", function(){ dbRemove("gifts/" + b.getAttribute("data-delgift")).then(function(){ toast("已删除"); }); });
+      askConfirm("删掉这一条？", function(){ dbRemove("gifts/" + b.getAttribute("data-delgift")).then(function(){ toast("已删除"); }); });
     });
   });
 }
@@ -762,7 +865,7 @@ function openDetail(wid){
   var left = remainingOf(w);
   var img = w.photo
     ? '<img class="detailimg" src="' + w.photo + '" alt="' + esc(w.name) + '" />'
-    : '<div class="detailpat" style="background:linear-gradient(135deg,' + hexForName((w.colors||["奶白"])[0]) + ',' + hexForName((w.colors||["奶白"])[1] || (w.colors||["奶白"])[0]) + ')"><div class="pat" style="position:absolute;inset:0;background-image:repeating-linear-gradient(0deg, rgba(255,255,255,.20) 0 3px, transparent 3px 12px), repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 3px, transparent 3px 12px)"></div><div style="font-size:4.4rem;font-weight:900;color:rgba(255,255,255,.92);text-shadow:0 2px 8px rgba(0,0,0,.25);position:relative">' + esc(String(w.name||"织").slice(0,1)) + '</div></div>';
+    : '<div class="detailpat" style="background:linear-gradient(135deg,' + hexForName((w.colors||["奶白"])[0]) + ',' + hexForName((w.colors||["奶白"])[1] || (w.colors||["奶白"])[0]) + ')"><div class="pat" style="position:absolute;inset:0;background-image:repeating-linear-gradient(0deg, rgba(255,255,255,.20) 0 3px, transparent 3px 12px), repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 3px, transparent 3px 12px)"></div><div style="font-size:4.4rem;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.35);position:relative;background:rgba(43,25,15,.30);width:1.9em;height:1.9em;border-radius:50%;display:flex;align-items:center;justify-content:center">' + esc(String(w.name||"织").slice(0,1)) + '</div></div>';
   var kv = function(k,v){ return v ? '<div class="kv"><b>' + k + '</b><span>' + esc(v) + '</span></div>' : ''; };
   $("#detailSheet").innerHTML =
     '<h2>' + esc(w.name) + (w.fav ? ' <span style="color:#e8a13a">★</span>' : '') + '</h2>' + img
@@ -775,20 +878,30 @@ function openDetail(wid){
     + (w.tags ? '<div class="kv"><b>标签</b><span>' + esc(w.tags) + '</span></div>' : '')
     + (w.desc ? '<div class="kv"><b>小记</b><span>' + esc(w.desc) + '</span></div>' : '')
     + '</div>'
-    + (gifts.length ? '<h3 style="margin:16px 0 4px">送出记录</h3>' + gifts.map(function(g){ return '<div class="kv"><b>' + esc(g.date||"") + '</b><span>送给 ' + esc(g.person) + ' · ' + num(g.qty) + ' 个</span></div>'; }).join("") : '')
+    + (gifts.length ? '<h3 style="margin:16px 0 4px">送给谁了</h3>' + gifts.map(function(g){ return '<div class="kv"><b>' + esc(g.date||"") + '</b><span>送给 ' + esc(g.person) + ' · ' + num(g.qty) + ' 个</span></div>'; }).join("") : '')
     + '<div class="actions">'
     + '<button class="btn" id="dLike" type="button">♥ 点赞（' + num(w.likes) + '）</button>'
     + '<button class="btn" id="dFav" type="button">' + (w.fav ? '★ 已收藏' : '☆ 收藏') + '</button>'
     + '<button class="btn primary" id="dGift" type="button">记一笔送出</button>'
     + '</div><div class="actions">'
+    + '<button class="btn" id="dPin" type="button">' + (w.pinned ? '已置顶（点此取消）' : '置顶到展示柜') + '</button>'
     + '<button class="btn" id="dEdit" type="button">编辑</button>'
     + '<button class="btn danger" id="dDel" type="button">删除作品</button>'
     + '<button class="btn" id="dClose" type="button">关闭</button>'
     + '</div>';
   $("#detailMask").classList.add("show");
+  refreshScrollLock();
+  $("#detailMask").scrollTop = 0;
   $("#dClose").addEventListener("click", closeDetail);
   $("#dLike").addEventListener("click", function(){ dbUpdate("works/" + wid, { likes: num(w.likes) + 1 }); });
   $("#dFav").addEventListener("click", function(){ dbUpdate("works/" + wid, { fav: !w.fav }); });
+  $("#dPin").addEventListener("click", function(){
+    var nowPinned = !w.pinned;
+    dbUpdate("works/" + wid, { pinned: nowPinned }).then(function(){
+      closeDetail();
+      toast(nowPinned ? "已置顶到展示柜" : "已取消置顶");
+    }).catch(function(){});
+  });
   $("#dEdit").addEventListener("click", function(){ closeDetail(); openWorkForm(wid); });
   $("#dDel").addEventListener("click", function(){
     askConfirm("确定删掉「" + w.name + "」吗？删了就找不回来了。", function(){
@@ -797,7 +910,7 @@ function openDetail(wid){
   });
   $("#dGift").addEventListener("click", function(){ closeDetail(); openGiftForm(w); });
 }
-function closeDetail(){ $("#detailMask").classList.remove("show"); }
+function closeDetail(){ $("#detailMask").classList.remove("show"); refreshScrollLock(); }
 $("#detailMask").addEventListener("click", function(e){ if (e.target === this) closeDetail(); });
 
 /* ============ 通用表单 ============ */
@@ -806,10 +919,12 @@ function openForm(html, onOpen){
 var sheet = $("#formSheet");
 sheet.innerHTML = html;
 $("#formMask").classList.add("show");
+refreshScrollLock();
+$("#formMask").scrollTop = 0;
 if (formCleanup) formCleanup();
 formCleanup = onOpen? onOpen(sheet): null;
 }
-function closeForm(){ $("#formMask").classList.remove("show"); if (formCleanup){ formCleanup(); formCleanup = null;}}
+function closeForm(){ $("#formMask").classList.remove("show"); refreshScrollLock(); if (formCleanup){ formCleanup(); formCleanup = null;}}
 $("#formMask").addEventListener("click", function(e){ if (e.target === this) closeForm();});
 function photoFieldHTML(existing){
 return '<label>照片（可不传）</label>'
@@ -879,6 +994,7 @@ desc: sheet.querySelector("#f_desc").value.trim(),
 photo: photo.dataUrl!== null? photo.dataUrl: (w? (w.photo||""): ""),
 likes: w? num(w.likes): 0,
 fav: w?!!w.fav: false,
+pinned: w?!!w.pinned: false,
 createdAt: w? num(w.createdAt, Date.now()): Date.now()
 };
 var p = wid? dbSet("works/" + wid, data): dbPush("works", data);
@@ -916,7 +1032,7 @@ return null;
 function renderYarn(){
 var list = entries(state.yarn).sort(function(a,b){ return num(a.amount) - num(b.amount);});
 var box = $("#yarnList");
-if (!list.length){ box.innerHTML = '<div class="empty">还没有毛线记录。<br>点「＋ 添加毛线」，把家里的线都记进来。</div>'; return;}
+if (!list.length){ box.innerHTML = '<div class="empty">还没有毛线记录。<br>点「＋ 加一种线」，把家里的线都记进来。</div>'; return;}
 box.innerHTML = list.map(function(y){
 var low = num(y.amount) < 1;
 var sw = y.photo? '<img src="' + y.photo + '" alt="' + esc(y.name) + '" />': '';
@@ -925,7 +1041,7 @@ return '<div class="row"><div class="head">'
 + '<div><div class="title">' + esc(y.name) + '</div><div class="desc">' + esc(y.note || "") + '</div>' + (low? '<span class="lowtag">快没了</span>': '') + '</div>'
 + '<div class="amount' + (low? ' low': '') + '"><span class="num">' + fmtAmt(y.amount) + '</span> <span class="unit">' + esc(y.unit || "团") + '</span><div class="desc">剩余</div></div>'
 + '</div><div class="stepper">'
-+ '<button type="button" data-minus="' + y._id + '">用掉' + (y.unit === "克"? " 10 克": "一团") + '</button>'
++ '<button type="button" data-minus="' + y._id + '">用掉' + (y.unit === "克"? " 10 克": "半团") + '</button>'
 + '<button type="button" class="plus" data-plus="' + y._id + '">补' + (y.unit === "克"? " 10 克": "一团") + '</button>'
 + '<button type="button" data-edityarn="' + y._id + '">编辑</button>'
 + '<button type="button" data-delyarn="' + y._id + '">删除</button>'
@@ -933,7 +1049,7 @@ return '<div class="row"><div class="head">'
 }).join("");
 function step(id, delta){
 var y = state.yarn[id]; if (!y) return;
-var stepAmt = y.unit === "克"? 10: (delta < 0? -0.5: 1);
+var stepAmt = y.unit === "克"? delta * 10: (delta < 0? -0.5: 1);
 var v = Math.max(0, Math.round((num(y.amount) + stepAmt) * 10) / 10);
 dbUpdate("yarn/" + id, { amount: v});
 }
@@ -991,7 +1107,7 @@ $("#addYarnBtn").addEventListener("click", function(){ openYarnForm(null);});
 function renderWish(){
 var list = entries(state.wishlist).sort(function(a,b){ return num(a.createdAt) - num(b.createdAt);});
 var box = $("#wishList");
-if (!list.length){ box.innerHTML = '<div class="empty">想做清单是空的。<br>想织什么先记下来，还能自动算线够不够。</div>';}
+if (!list.length){ box.innerHTML = '<div class="empty">还没有想做的。<br>想织什么先记下来，还能自动算线够不够。</div>';}
 else box.innerHTML = list.map(function(w){
 var short = wishShortage(w);
 var items = (w.items||[]).map(function(it){
@@ -1003,7 +1119,7 @@ return '<span class="tag ' + (ok? "good": "bad") + '">' + esc(it.color) + ' 要 
 return '<div class="row"><div class="head"><div><div class="title">' + esc(w.name) + (w.done? ' <span class="tag good">已做好</span>': '') + '</div>'
 + '<div class="desc">' + (w.person? '给 ' + esc(w.person) + ' 织': '') + '</div></div></div>'
 + '<div style="margin-top:8px">' + items + '</div>'
-+ (short.length &&!w.done? '<div class="desc" style="color:var(--bad); font-weight:700; margin-top:6px">还差：' + short.map(function(s){ return esc(s.color) + ' ' + fmtAmt(s.lack) + ' 团';}).join("、") + '（采购清单里已经自动记上了）</div>': '')
++ (short.length &&!w.done? '<div class="desc" style="color:var(--bad); font-weight:700; margin-top:6px">还差：' + short.map(function(s){ return esc(s.color) + ' ' + fmtAmt(s.lack) + ' 团';}).join("、") + '（要买的线里已经自动记上了）</div>': '')
 + '<div class="actions">'
 + (!w.done? '<button class="btn primary small" data-donewish="' + w._id + '" type="button">做好了，转成作品</button>': '')
 + '<button class="btn small" data-delwish="' + w._id + '" type="button">删除</button>'
@@ -1018,7 +1134,7 @@ hook: "", hours: 0, difficulty: "中等", colors: (w.items||[]).map(function(i){
 tags: w.person? "给" + w.person: "", desc: "", photo: "", likes: 0, fav: false, createdAt: Date.now()
 }).then(function(){
 return dbUpdate("wishlist/" + w._id, { done: true});
-}).then(function(){ toast("已经放进作品展示了"); switchTab("works");}).catch(function(){});
+}).then(function(){ toast("已经放进作品里了"); showPage("works");}).catch(function(){});
 });
 });
 box.querySelectorAll("[data-delwish]").forEach(function(b){
@@ -1030,8 +1146,8 @@ function openWishForm(){
 var yarnNames = entries(state.yarn).map(function(y){ return y.name;});
 var colorOpts = (yarnNames.length? yarnNames: COLOR_TABLE.map(function(c){ return c[0];})).map(function(n){ return '<option>' + esc(n) + '</option>';}).join("");
 function itemRow(){
-return '<div class="witem" style="display:flex; gap:8px; margin-top:8px"><select class="wi_color" style="flex:1; border:1.5px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); padding:10px">' + colorOpts + '</select>'
-+ '<input class="wi_qty" type="number" min="0" step="0.5" value="2" style="width:96px" /><span style="align-self:center; font-weight:700">团</span></div>';
+return '<div class="witem" style="display:flex; gap:8px; margin-top:8px"><select class="wi_color" style="flex:1; min-width:0; border:1.5px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); padding:10px">' + colorOpts + '</select>'
++ '<input class="wi_qty" type="number" min="0" step="0.5" value="2" style="width:84px; flex:none" /><span style="align-self:center; font-weight:700; flex:none">团</span></div>';
 }
 openForm(
 '<h2>添加想做的</h2>'
@@ -1094,7 +1210,7 @@ var need = num(refs[kind]);
 var y = yarnByName(yname);
 var have = y? num(y.amount): 0;
 if (have >= need) out.innerHTML = '<span style="color:var(--good)">够啦 ✓</span> 织' + esc(kind) + '要 ' + need + ' 团，' + esc(yname) + '有 ' + fmtAmt(have) + ' 团。';
-else out.innerHTML = '<span style="color:var(--bad)">还差 ' + fmtAmt(need - have) + ' 团</span> 织' + esc(kind) + '要 ' + need + ' 团，' + esc(yname) + '只有 ' + fmtAmt(have) + ' 团，去采购清单看看吧。';
+else out.innerHTML = '<span style="color:var(--bad)">还差 ' + fmtAmt(need - have) + ' 团</span> 织' + esc(kind) + '要 ' + need + ' 团，' + esc(yname) + '只有 ' + fmtAmt(have) + ' 团，去「要买的线」看看吧。';
 }
 $("#calcKind").addEventListener("change", updateCalcOut);
 $("#calcYarn").addEventListener("change", updateCalcOut);
@@ -1105,7 +1221,7 @@ var autos = allShortages();
 $("#shopAuto").innerHTML = autos.length
 ? '<div class="row">' + autos.map(function(a){
 return '<div class="checkline"><span>' + esc(a.color) + '线 · 还差约 ' + fmtAmt(a.lack) + ' 团</span></div>';
-}).join("") + '<p class="hint">这是根据库存和想做清单自动算出来的，不用手动记。</p></div>'
+}).join("") + '<p class="hint">这是根据库存和想做的自动算出来的，不用手动记。</p></div>'
 : '<div class="row">暂时没有缺的线，库存都够用。</div>';
 var items = entries(state.shopping).sort(function(a,b){ return num(a.createdAt) - num(b.createdAt);});
 $("#shopManual").innerHTML = (items.length? items.map(function(it){
@@ -1120,7 +1236,7 @@ b.addEventListener("click", function(e){ e.preventDefault(); dbRemove("shopping/
 }
 $("#addShopBtn").addEventListener("click", function(){
 openForm(
-'<h2>往采购清单加一条</h2>'
+'<h2>往「要买的线」加一条</h2>'
 + '<label>买什么</label><input id="s_text" placeholder="比如：浅粉四股棉线" />'
 + '<label>买多少（可不写）</label><input id="s_qty" placeholder="比如：2 团" />'
 + '<div class="btnrow"><button class="btn" id="s_cancel" type="button">取消</button><button class="btn primary" id="s_save" type="button">加上</button></div>',
@@ -1161,7 +1277,7 @@ var box = $("#tutList");
 if (!list.length){ box.innerHTML = '<div class="empty">还没有收藏的教程。<br>看到好的编织教程，把链接或截图存进来，要织的时候翻出来看。</div>'; return;}
 box.innerHTML = list.map(function(t){
 return '<div class="row">'
-+ (t.photo? '<img src="' + t.photo + '" alt="' + esc(t.title) + '" style="width:100%; border-radius:12px; margin-bottom:10px" />': '')
++ (t.photo? '<img class="tutimg" src="' + t.photo + '" alt="' + esc(t.title) + '" />': '')
 + '<div class="head"><div><div class="title">' + esc(t.title) + '</div><div class="desc"><span class="tag">' + esc(t.cat || "其他") + '</span></div></div></div>'
 + '<div class="actions">'
 + (t.url? '<a class="btn primary small" href="' + esc(t.url) + '" target="_blank" rel="noopener" style="text-decoration:none">打开教程</a>': '')
@@ -1169,7 +1285,7 @@ return '<div class="row">'
 + '</div></div>';
 }).join("");
 box.querySelectorAll("[data-deltut]").forEach(function(b){
-b.addEventListener("click", function(){ askConfirm("删掉这条教程收藏？", function(){ dbRemove("tutorials/" + b.getAttribute("data-deltut")); }); });
+b.addEventListener("click", function(){ askConfirm("删掉这条教程？", function(){ dbRemove("tutorials/" + b.getAttribute("data-deltut")); }); });
 });
 }
 $("#tutCatFilter").addEventListener("change", renderTut);
@@ -1210,9 +1326,9 @@ try { localStorage.setItem("bz_bigtext", on? "1": "0");} catch(e){}
 });
 
 /* ============ 备份 / 恢复 ============ */
-$("#backupBtn").addEventListener("click", function(){ $("#backupMask").classList.add("show");});
-$("#backupClose").addEventListener("click", function(){ $("#backupMask").classList.remove("show");});
-$("#backupMask").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show");});
+$("#backupBtn").addEventListener("click", function(){ $("#backupMask").classList.add("show"); refreshScrollLock(); });
+$("#backupClose").addEventListener("click", function(){ $("#backupMask").classList.remove("show"); refreshScrollLock(); });
+$("#backupMask").addEventListener("click", function(e){ if (e.target === this){ this.classList.remove("show"); refreshScrollLock(); } });
 $("#exportBtn").addEventListener("click", function(){
 var data = { works: state.works, yarn: state.yarn, wishlist: state.wishlist, shopping: state.shopping, tutorials: state.tutorials, gifts: state.gifts, meta: state.meta, exportedAt: new Date().toISOString()};
 var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json"});
@@ -1240,6 +1356,7 @@ askConfirm("导入会覆盖现在的全部内容，确定恢复这份备份吗�
 db.ref().update(payload).then(function(){
 toast("恢复好了");
 $("#backupMask").classList.remove("show");
+refreshScrollLock();
 }).catch(function(){ toast("恢复失败，云端还没连上");});
 });
 } catch(e){ toast("这个文件不对，导不进来");}
@@ -1251,13 +1368,15 @@ this.value = "";
 /* ============ 总渲染 + 启动 ============ */
 function renderAll(){
 renderReminders();
+renderShowcase();
 renderWorks();
+renderGifts();
 renderYarn();
 renderWish();
 renderShop();
 renderTut();
 }
-window.addEventListener("resize", function(){ if (curView === "shelf") renderWorks();});
+window.addEventListener("resize", function(){ var sp = document.getElementById("page-shelf"); if (sp && sp.classList.contains("on")) renderWorks(); });
 renderAll();
 initCloud();
 })();
