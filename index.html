@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="编织展示库" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23b3402a'/%3E%3Ccircle cx='78' cy='96' r='46' fill='%23f3e3d3'/%3E%3Cpath d='M36 84q42 14 84 2M40 110q38 12 76-2M56 58q10 40 44 74M96 54q-12 42-40 76' stroke='%23b3402a' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M104 66 L158 20M116 78 L168 34' stroke='%23e9c46a' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='160' cy='18' r='7' fill='%23e9c46a'/%3E%3Ccircle cx='172' cy='32' r='7' fill='%23e9c46a'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='55' r='38' fill='%23b3402a'/%3E%3Cpath d='M18 44q32 12 64 0M22 66q28 10 56 0' stroke='%23f3e3d3' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+<title>编织展示库</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+  :root{
+    --bg:#f6f3f0; --card:#ffffff; --ink:#2b2320; --ink2:#6f6159; --line:#e3d9d2;
+    --accent:#b3402a; --accent-ink:#ffffff; --accent-soft:#f7e3dc;
+    --wood:#a4713e; --wood2:#8a5a2e; --good:#2e7d46; --bad:#c0272d; --bad-soft:#fbe7e7;
+    --warn-soft:#fdf0d5; --chip:#efe8e2; --shadow:0 2px 10px rgba(60,35,20,.10);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1d1917; --card:#2a2421; --ink:#f2eae4; --ink2:#bfaea3; --line:#453a34;
+      --accent:#d96a4e; --accent-soft:#472b22; --chip:#3a322d; --shadow:0 2px 10px rgba(0,0,0,.4);
+      --bad-soft:#4a2224; --warn-soft:#4a3d1e;
+    }
+  }
+  html{ font-size:100%; }
+  html.bigtext{ font-size:125%; }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    -webkit-text-size-adjust:100%;
+  }
+  button,[role="button"],select,input,textarea{ font:inherit; }
+  button{ min-height:48px; cursor:pointer; }
+  input,select,textarea{ min-height:48px; }
+  .wrap{ max-width:1060px; margin:0 auto; padding:0 14px 48px; }
+
+  header.top{ padding:20px 0 6px; display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+  header.top h1{ font-size:1.7rem; margin:0; font-weight:800; letter-spacing:.5px; }
+  header.top .sub{ color:var(--ink2); font-size:.95rem; margin-top:4px; }
+  .top-actions{ margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
+  .btn{
+    border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:10px 18px; font-weight:700; font-size:1rem;
+    display:inline-flex; align-items:center; gap:6px; justify-content:center;
+  }
+  .btn:active{ transform:scale(.98); }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  .btn.small{ min-height:40px; padding:6px 14px; font-size:.92rem; }
+  .btn.danger{ color:var(--bad); border-color:var(--bad); background:transparent; }
+  .btn.on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+
+  #connBanner{
+    display:none; margin:12px 0 0; padding:14px 16px; border-radius:var(--radius);
+    background:var(--warn-soft); border:1.5px solid #d9a92c; font-size:1rem; line-height:1.55;
+  }
+  #connBanner.show{ display:block; }
+  #connBanner.ok{ background:var(--accent-soft); border-color:var(--line); }
+
+  #reminders{ display:none; margin:14px 0 0; gap:10px; flex-direction:column; }
+  #reminders.show{ display:flex; }
+  .remind{
+    display:flex; align-items:center; gap:10px; text-align:left; width:100%;
+    background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius);
+    padding:14px 16px; font-size:1.05rem; font-weight:700; color:var(--ink); box-shadow:var(--shadow);
+  }
+  .remind .dot{ width:14px; height:14px; border-radius:50%; flex:none; }
+  .remind .go{ margin-left:auto; color:var(--accent); font-weight:800; flex:none; }
+
+  nav.tabs{ display:flex; gap:8px; margin:18px 0 4px; flex-wrap:wrap; padding-bottom:6px; }
+  nav.tabs button{
+    flex:1 1 30%; border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:12px 10px; font-size:1.05rem; font-weight:800; white-space:nowrap;
+  }
+  nav.tabs button.on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+
+  section.page{ display:none; padding-top:12px; }
+  section.page.on{ display:block; }
+
+  .viewswitch{ display:flex; gap:8px; margin:6px 0 14px; }
+  .viewswitch button{
+    flex:1; border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:14px; font-size:1.1rem; font-weight:800; padding:12px 6px;
+  }
+  .viewswitch button.on{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+
+  .toolbar{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .toolbar input[type="search"], .toolbar select{
+    border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink);
+    padding:10px 12px; font-size:1rem;
+  }
+  .toolbar input[type="search"]{ flex:1 1 170px; }
+  .toolbar select{ flex:0 1 auto; }
+
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:14px; }
+  @media (min-width:760px){ .grid{ grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); } }
+  .card{
+    background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius);
+    overflow:hidden; box-shadow:var(--shadow); text-align:left; padding:0; width:100%;
+  }
+  .thumb{ aspect-ratio:1/1; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb .pat{
+    position:absolute; inset:0;
+    background-image:repeating-linear-gradient(0deg, rgba(255,255,255,.20) 0 3px, transparent 3px 12px), repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 3px, transparent 3px 12px);
+  }
+  .thumb .glyph{ font-size:3rem; font-weight:900; color:rgba(255,255,255,.92); text-shadow:0 2px 8px rgba(0,0,0,.25); position:relative; }
+  .thumb .favmark{ position:absolute; top:8px; right:10px; font-size:1.3rem; color:#e8a13a; text-shadow:0 1px 4px rgba(0,0,0,.4); }
+  .card .body{ padding:10px 12px 12px; }
+  .card .name{ font-weight:800; font-size:1.05rem; line-height:1.35; }
+  .card .meta{ color:var(--ink2); font-size:.88rem; margin-top:3px; line-height:1.5; }
+  .qtyline{ margin-top:6px; font-size:.92rem; font-weight:700; }
+  .qtyline .left{ color:var(--good); }
+
+  /* shelf */
+  .shelf{ margin-bottom:26px; }
+  .shelf-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:0 8px; }
+  @media (min-width:760px){ .shelf-row{ grid-template-columns:repeat(4,1fr); } }
+  .shelf-item{ background:none; border:none; padding:0; text-align:center; min-height:0; }
+  .shelf-item .thumb{ border-radius:12px; border:1.5px solid var(--line); box-shadow:0 6px 8px rgba(60,35,20,.18); }
+  .shelf-item .plate{
+    margin-top:7px; background:var(--card); border:1.5px solid var(--line); border-radius:8px;
+    padding:4px 6px; font-size:.85rem; font-weight:700; line-height:1.35;
+  }
+  .shelf-item .plate span{ display:block; color:var(--ink2); font-weight:400; font-size:.78rem; }
+  .board{
+    height:16px; margin-top:10px; border-radius:4px;
+    background:linear-gradient(180deg, var(--wood), var(--wood2));
+    box-shadow:0 6px 8px rgba(60,35,20,.25);
+  }
+
+  .list{ display:flex; flex-direction:column; gap:12px; }
+  .row{
+    background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius);
+    padding:14px; box-shadow:var(--shadow);
+  }
+  .row .head{ display:flex; align-items:center; gap:12px; }
+  .swatch{ width:52px; height:52px; border-radius:50%; flex:none; border:2px solid var(--line); overflow:hidden; position:relative; }
+  .swatch img{ width:100%; height:100%; object-fit:cover; }
+  .swatch::after{ content:""; position:absolute; inset:0; background:repeating-linear-gradient(0deg, rgba(255,255,255,.18) 0 2px, transparent 2px 8px); }
+  .row .title{ font-weight:800; font-size:1.1rem; }
+  .row .desc{ color:var(--ink2); font-size:.95rem; margin-top:2px; line-height:1.55; }
+  .amount{ margin-left:auto; text-align:right; flex:none; }
+  .amount .num{ font-size:1.6rem; font-weight:900; }
+  .amount .unit{ color:var(--ink2); font-weight:700; }
+  .amount.low .num{ color:var(--bad); }
+  .lowtag{ display:inline-block; background:var(--bad); color:#fff; font-size:.8rem; font-weight:800; border-radius:999px; padding:2px 10px; margin-top:2px; }
+  .stepper{ display:flex; gap:8px; margin-top:12px; }
+  .stepper button{ flex:1; border-radius:12px; border:1.5px solid var(--line); background:var(--chip); color:var(--ink); font-weight:800; font-size:1rem; padding:10px; }
+  .stepper button.plus{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+
+  .tag{ display:inline-block; background:var(--chip); border-radius:999px; padding:3px 11px; font-size:.85rem; font-weight:700; margin:2px 4px 2px 0; }
+  .tag.good{ background:#e2f2e6; color:var(--good); }
+  .tag.bad{ background:var(--bad-soft); color:var(--bad); }
+  @media (prefers-color-scheme: dark){ .tag.good{ background:#23402c; } }
+
+  .actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .empty{
+    text-align:center; color:var(--ink2); padding:38px 16px; font-size:1.05rem; line-height:1.7;
+    background:var(--card); border:1.5px dashed var(--line); border-radius:var(--radius);
+  }
+  .secttl{ font-size:1.25rem; font-weight:900; margin:22px 0 10px; }
+  .secttl:first-child{ margin-top:4px; }
+
+  .giftgroup h3{ margin:18px 0 8px; font-size:1.1rem; }
+  .seg{ display:flex; gap:8px; margin-bottom:12px; }
+  .seg button{ flex:1; border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; font-weight:800; padding:10px; }
+  .seg button.on{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+
+  /* modal */
+  .mask{ display:none; position:fixed; inset:0; background:rgba(20,12,8,.55); z-index:50; overflow-y:auto; padding:16px 10px calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+  .mask.show{ display:block; }
+  .sheet{ background:var(--card); color:var(--ink); border-radius:20px; max-width:560px; margin:0 auto; padding:20px 18px 22px; }
+  .sheet h2{ margin:0 0 14px; font-size:1.3rem; }
+  .sheet label{ display:block; font-weight:700; margin:14px 0 6px; font-size:1rem; }
+  .sheet input,.sheet select,.sheet textarea{
+    width:100%; border:1.5px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); padding:11px 12px;
+  }
+  .sheet textarea{ min-height:76px; resize:vertical; }
+  .sheet .btnrow{ display:flex; gap:10px; margin-top:20px; }
+  .sheet .btnrow .btn{ flex:1; }
+  .preview{ width:100%; border-radius:14px; margin-top:8px; display:none; }
+  .detailimg{ width:100%; border-radius:14px; aspect-ratio:1/1; object-fit:cover; display:block; }
+  .detailpat{ width:100%; border-radius:14px; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+  .kv{ display:flex; gap:8px; padding:9px 0; border-bottom:1px solid var(--line); font-size:1rem; }
+  .kv b{ flex:0 0 5.2em; color:var(--ink2); font-weight:700; }
+  .colorhit{ display:flex; align-items:center; gap:10px; margin-top:8px; font-weight:700; }
+  .colorhit .swatch{ width:40px; height:40px; }
+  .hint{ color:var(--ink2); font-size:.9rem; line-height:1.55; margin-top:6px; }
+  .calcgrid{ display:grid; grid-template-columns:1fr auto; gap:10px 12px; align-items:center; }
+  .calcgrid input{ width:96px; text-align:center; border:1.5px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); }
+  .toast{
+    position:fixed; left:50%; transform:translateX(-50%); bottom:calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--ink); color:var(--bg); padding:13px 22px; border-radius:999px; font-weight:800; font-size:1rem;
+    z-index:99; display:none; box-shadow:var(--shadow); max-width:92vw; text-align:center;
+  }
+  .toast.show{ display:block; }
+  .checkline{ display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); font-size:1.05rem; }
+  .checkline input[type="checkbox"]{ width:28px; height:28px; min-height:28px; accent-color:var(--accent); flex:none; }
+  .checkline.done span{ text-decoration:line-through; color:var(--ink2); }
+  .checkline .del{ margin-left:auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>编织展示库</h1>
+      <div class="sub">作品、毛线、想做清单，一家人打开同一个页面看到同一份</div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="bigTextBtn" type="button">大字：关</button>
+      <button class="btn" id="backupBtn" type="button">备份 / 恢复</button>
+    </div>
+  </header>
+
+  <div id="connBanner"></div>
+  <div id="reminders"></div>
+
+  <nav class="tabs" id="mainTabs">
+    <button type="button" data-tab="works" class="on">作品展示</button>
+    <button type="button" data-tab="yarn">毛线库存</button>
+    <button type="button" data-tab="wish">想做清单</button>
+    <button type="button" data-tab="shop">采购清单</button>
+    <button type="button" data-tab="tut">教程收藏</button>
+  </nav>
+
+  <!-- 作品 -->
+  <section class="page on" id="page-works">
+    <div class="viewswitch" id="viewSwitch">
+      <button type="button" data-view="gallery" class="on">画廊</button>
+      <button type="button" data-view="shelf">展示架</button>
+      <button type="button" data-view="gifts">送人</button>
+    </div>
+
+    <div id="worksBrowse">
+      <div class="toolbar">
+        <input type="search" id="searchInput" placeholder="搜作品名字、标签…" />
+        <select id="catFilter" aria-label="分类筛选">
+          <option value="">全部分类</option>
+        </select>
+        <select id="sortSel" aria-label="排序">
+          <option value="new">最新在前</option>
+          <option value="old">最早在前</option>
+          <option value="likes">点赞最多</option>
+          <option value="name">按名字</option>
+        </select>
+        <button class="btn primary" id="addWorkBtn" type="button">＋ 添加作品</button>
+      </div>
+      <div id="galleryBox"></div>
+      <div id="shelfBox" style="display:none"></div>
+    </div>
+
+    <div id="giftsBox" style="display:none">
+      <div class="seg" id="giftSeg">
+        <button type="button" data-g="person" class="on">按人看</button>
+        <button type="button" data-g="work">按作品看</button>
+        <button type="button" data-g="all">全部记录</button>
+      </div>
+      <div id="giftList"></div>
+    </div>
+  </section>
+
+  <!-- 毛线库存 -->
+  <section class="page" id="page-yarn">
+    <div class="toolbar">
+      <button class="btn primary" id="addYarnBtn" type="button">＋ 添加毛线</button>
+    </div>
+    <div class="list" id="yarnList"></div>
+  </section>
+
+  <!-- 想做清单 -->
+  <section class="page" id="page-wish">
+    <div class="toolbar">
+      <button class="btn primary" id="addWishBtn" type="button">＋ 添加想做的</button>
+    </div>
+    <div class="list" id="wishList"></div>
+
+    <h2 class="secttl">线够不够 · 计算器</h2>
+    <div class="row">
+      <div class="desc" style="color:var(--ink2); margin-bottom:12px">选要织的东西和手里的颜色，马上算出够不够、还差几团。参考用量可以改，改完自动记住。</div>
+      <div class="calcgrid" id="calcRefs"></div>
+      <label style="display:block; font-weight:700; margin:16px 0 6px">要织什么</label>
+      <select id="calcKind" style="width:100%; border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); padding:11px 12px"></select>
+      <label style="display:block; font-weight:700; margin:14px 0 6px">用哪种颜色的线</label>
+      <select id="calcYarn" style="width:100%; border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); padding:11px 12px"></select>
+      <div id="calcOut" style="margin-top:14px; font-size:1.1rem; font-weight:800"></div>
+    </div>
+  </section>
+
+  <!-- 采购清单 -->
+  <section class="page" id="page-shop">
+    <div class="toolbar">
+      <button class="btn primary" id="addShopBtn" type="button">＋ 手动添加</button>
+      <button class="btn" id="copyShopBtn" type="button">一键复制清单</button>
+    </div>
+    <h2 class="secttl">自动汇总（缺的线）</h2>
+    <div id="shopAuto"></div>
+    <h2 class="secttl">我的清单</h2>
+    <div class="row" id="shopManual"></div>
+  </section>
+
+  <!-- 教程收藏 -->
+  <section class="page" id="page-tut">
+    <div class="toolbar">
+      <select id="tutCatFilter" aria-label="教程分类" style="border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); padding:10px 12px">
+        <option value="">全部分类</option>
+        <option>玩偶</option><option>围巾</option><option>帽子</option><option>毛衣</option><option>毯子</option><option>基础针法</option><option>其他</option>
+      </select>
+      <button class="btn primary" id="addTutBtn" type="button">＋ 添加教程</button>
+    </div>
+    <div class="list" id="tutList"></div>
+  </section>
+</div>
+
+<!-- 作品详情 -->
+<div class="mask" id="detailMask">
+  <div class="sheet" id="detailSheet"></div>
+</div>
+
+<!-- 通用表单 -->
+<div class="mask" id="formMask">
+  <div class="sheet" id="formSheet"></div>
+</div>
+
+<!-- 备份 -->
+<div class="mask" id="backupMask">
+  <div class="sheet">
+    <h2>备份 / 恢复</h2>
+    <p class="hint">导出会把作品、库存、想做清单、采购清单、教程和送出记录全部存成一个文件，换手机或误删时可以导回来恢复。</p>
+    <div class="btnrow" style="display:flex; gap:10px; margin-top:16px">
+      <button class="btn primary" id="exportBtn" type="button" style="flex:1">导出备份文件</button>
+    </div>
+    <label for="importFile">导入备份文件恢复</label>
+    <input type="file" id="importFile" accept=".json,application/json" />
+    <p class="hint">导入会覆盖现在的全部内容，导入前请确认文件没选错。</p>
+    <div class="btnrow">
+      <button class="btn" id="backupClose" type="button" style="flex:1">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 确认框 -->
+<div class="mask" id="confirmMask" style="z-index:80">
+  <div class="sheet">
+    <h2 id="confirmTitle">请确认</h2>
+    <p id="confirmMsg" style="font-size:1.05rem; line-height:1.6"></p>
+    <div class="btnrow">
+      <button class="btn" id="confirmNo" type="button" style="flex:1">先不</button>
+      <button class="btn primary" id="confirmYes" type="button" style="flex:1">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+/* ============ 工具 ============ */
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function num(v, d){ var n = parseFloat(v); return isNaN(n) ? (d||0) : n; }
+function fmtAmt(n){ n = num(n); return (Math.round(n*10)/10).toString().replace(/\.0$/,""); }
+var toastTimer = null;
+function toast(msg){
+  var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+var confirmCb = null;
+function askConfirm(msg, cb){
+  document.querySelector("#confirmMsg").textContent = msg;
+  confirmCb = cb;
+  document.querySelector("#confirmMask").classList.add("show");
+}
+document.querySelector("#confirmNo").addEventListener("click", function(){
+  document.querySelector("#confirmMask").classList.remove("show"); confirmCb = null;
+});
+document.querySelector("#confirmYes").addEventListener("click", function(){
+  document.querySelector("#confirmMask").classList.remove("show");
+  var cb = confirmCb; confirmCb = null;
+  if (cb) cb();
+});
+
+/* ============ 颜色表（识色 + 色块共用） ============ */
+var COLOR_TABLE = [
+  ["纯白","#FFFFFF"],["奶白","#F5EFE0"],["米白","#EFE6D0"],["象牙白","#FFFFF0"],["浅灰","#D3D3D3"],
+  ["银灰","#C0C0C0"],["深灰","#808080"],["黑色","#232323"],["浅粉","#F8C8D8"],["粉红","#F28BB4"],
+  ["玫红","#D6336C"],["大红","#D92B2B"],["酒红","#8E2434"],["砖红","#B3402A"],["橘色","#F08C28"],
+  ["橙黄","#F5A623"],["鹅黄","#F7D54D"],["浅黄","#F9E79A"],["柠檬黄","#F2E33C"],["金黄","#E3B505"],
+  ["浅绿","#A8D5A2"],["草绿","#6FBF5A"],["深绿","#2E7D46"],["墨绿","#1F4D3A"],["军绿","#5B6236"],
+  ["浅蓝","#A9CCE8"],["天蓝","#7FB3E8"],["湖蓝","#3E8EBC"],["宝蓝","#2B5FAB"],["藏青","#22355E"],
+  ["深蓝","#1D2E52"],["浅紫","#CDB4E8"],["紫色","#8B5FBF"],["深紫","#5B2E8C"],["卡其","#C3B091"],
+  ["浅棕","#B98A5E"],["棕色","#8A5A2E"],["咖啡","#5C3A21"],["肉色","#F0C8A8"],["藕粉","#E3B7B0"]
+];
+function hexForName(name){
+  for (var i=0;i<COLOR_TABLE.length;i++) if (COLOR_TABLE[i][0]===name) return COLOR_TABLE[i][1];
+  return "#C9B8A8";
+}
+function hexToRgb(h){ h=h.replace("#",""); return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)]; }
+function nearestColorName(r,g,b){
+  var best=null, bd=1e18;
+  COLOR_TABLE.forEach(function(c){
+    var rgb = hexToRgb(c[1]);
+    var dr=r-rgb[0], dg=g-rgb[1], db=b-rgb[2];
+    var d = dr*dr*0.35 + dg*dg*0.45 + db*db*0.2;
+    if (d<bd){ bd=d; best=c; }
+  });
+  return best; /* [name, hex] */
+}
+
+/* ============ 图片压缩 + 识色 ============ */
+function loadImageFile(file){
+  return new Promise(function(res, rej){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){ res({img:img, url:url}); };
+    img.onerror = rej;
+    img.src = url;
+  });
+}
+function compressImage(img){
+  var maxW = 800, scale = Math.min(1, maxW / img.naturalWidth);
+  var w = Math.round(img.naturalWidth * scale), h = Math.round(img.naturalHeight * scale);
+  var cv = document.createElement("canvas"); cv.width=w; cv.height=h;
+  cv.getContext("2d").drawImage(img, 0, 0, w, h);
+  return cv.toDataURL("image/jpeg", 0.78);
+}
+function dominantColor(img){
+  var w = 80, h = Math.round(80 * img.naturalHeight / Math.max(1,img.naturalWidth)) || 80;
+  var cv = document.createElement("canvas"); cv.width=w; cv.height=h;
+  var ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, w, h);
+  var data;
+  try { data = ctx.getImageData(0,0,w,h).data; } catch(e){ return null; }
+  var buckets = {};
+  for (var i=0;i<data.length;i+=16){
+    var r=data[i], g=data[i+1], b=data[i+2], a=data[i+3];
+    if (a<200) continue;
+    var key = (r>>5)+","+(g>>5)+","+(b>>5);
+    if (!buckets[key]) buckets[key] = {r:0,g:0,b:0,n:0};
+    buckets[key].r+=r; buckets[key].g+=g; buckets[key].b+=b; buckets[key].n++;
+  }
+  var best=null;
+  Object.keys(buckets).forEach(function(k){ if (!best || buckets[k].n > buckets[best].n) best = k; });
+  if (!best) return null;
+  var bk = buckets[best];
+  return [Math.round(bk.r/bk.n), Math.round(bk.g/bk.n), Math.round(bk.b/bk.n)];
+}
+
+/* ============ Firebase ============ */
+var firebaseConfig = {
+  apiKey: "AIzaSyDAadiMelLTvNiruFIqCtN9McZ1BnM7LGY",
+  authDomain: "bianzhi-gallery.firebaseapp.com",
+  databaseURL: "https://bianzhi-gallery-default-rtdb.firebaseio.com",
+  projectId: "bianzhi-gallery",
+  storageBucket: "bianzhi-gallery.firebasestorage.app",
+  messagingSenderId: "54934377080",
+  appId: "1:54934377080:web:c526124e5046c13219938d"
+};
+var db = null, cloudOK = false, gotData = false;
+var banner = $("#connBanner");
+function showBanner(html, ok){
+  banner.innerHTML = html;
+  banner.classList.add("show");
+  banner.classList.toggle("ok", !!ok);
+}
+function hideBanner(){ banner.classList.remove("show"); }
+showBanner("正在连接云端…第一次打开可能要等几秒。");
+
+var state = { works:{}, yarn:{}, wishlist:{}, shopping:{}, tutorials:{}, gifts:{}, meta:{} };
+var CALC_DEFAULTS = { "围巾":3, "帽子":2, "玩偶":2, "毛衣":10, "毯子":12 };
+
+function seedData(){
+  var now = Date.now();
+  function W(name, cat, made, daysAgo, material, hook, hours, diff, colors, tags, desc, likes){
+    return { name:name, cat:cat, made:made, date:new Date(now - daysAgo*864e5).toISOString().slice(0,10),
+      material:material, hook:hook, hours:hours, difficulty:diff, colors:colors, tags:tags, desc:desc,
+      photo:"", likes:likes||0, fav:false, createdAt: now - daysAgo*864e5 };
+  }
+  return {
+    works: {
+      seed_w1: W("奶白小熊玩偶","玩偶",3,2,"奶白四股棉线","3.0mm",6,"中等",["奶白","浅棕"],"送孩子,摆件","圆滚滚的小熊，耳朵和鼻子用了浅棕色配色，孩子抱着不撒手。",12),
+      seed_w2: W("浅蓝长围巾","围巾",2,5,"浅蓝羊毛线","5.0mm",10,"简单",["浅蓝"],"保暖,送人","基础平针织到底，流苏是最后加的，冬天围着很暖和。",8),
+      seed_w3: W("鹅黄婴儿帽","帽子",4,9,"鹅黄宝宝棉线","3.5mm",3,"简单",["鹅黄"],"婴儿,满月礼","给刚出生的小宝宝织的，线特别软，帽檐卷了一圈边。",15),
+      seed_w4: W("浅粉小兔子","玩偶",2,13,"浅粉四股棉线","3.0mm",5,"中等",["浅粉","纯白"],"送孩子","长耳朵小兔子，裙子是纯白的，眼睛是缝上去的黑豆豆。",10),
+      seed_w5: W("藏青针织手套","手套",1,18,"藏青羊毛线","4.0mm",8,"较难",["藏青"],"保暖","五指分开织的，手指部分最费功夫，戴着骑车不冻手。",5),
+      seed_w6: W("大红圣诞袜","家居",3,24,"大红粗棉线","4.5mm",4,"简单",["大红","纯白"],"节日,挂件","圣诞节挂在门上装糖用的，袜口一圈白色边。",7),
+      seed_w7: W("米白盖毯","毯子",1,32,"米白粗纺线","6.0mm",30,"中等",["米白"],"沙发毯,大件","盖在沙发上看电视用的，一格一格拼起来的，织了快一个月。",20),
+      seed_w8: W("草绿小恐龙","玩偶",2,40,"草绿四股棉线","3.0mm",5,"中等",["草绿","鹅黄"],"送孩子","背上有鹅黄色的小刺，肚皮圆鼓鼓，站得稳稳的。",9),
+      seed_w9: W("浅紫发带","配饰",5,47,"浅紫棉线","3.5mm",2,"简单",["浅紫"],"小物,快手","一个晚上能织两条，配裙子很好看，送了好几条给邻居。",6),
+      seed_w10: W("橘色小猫挂件","配饰",4,55,"橘色四股棉线","2.5mm",3,"简单",["橘色","纯白"],"挂件,钥匙扣","挂在包上的小猫，尾巴翘翘的，做了好几个颜色。",11)
+    },
+    yarn: {
+      seed_y1:{ name:"奶白", hex:"#F5EFE0", amount:5, unit:"团", photo:"", note:"四股棉线" },
+      seed_y2:{ name:"浅蓝", hex:"#A9CCE8", amount:3, unit:"团", photo:"", note:"羊毛线" },
+      seed_y3:{ name:"鹅黄", hex:"#F7D54D", amount:4, unit:"团", photo:"", note:"宝宝棉线" },
+      seed_y4:{ name:"藏青", hex:"#22355E", amount:2, unit:"团", photo:"", note:"羊毛线" },
+      seed_y5:{ name:"浅粉", hex:"#F8C8D8", amount:0.5, unit:"团", photo:"", note:"四股棉线" }
+    },
+    wishlist: {
+      seed_s1:{ name:"小马甲", person:"孙女", items:[{color:"奶白",qty:2},{color:"浅粉",qty:2}], done:false, createdAt:now-3*864e5 },
+      seed_s2:{ name:"厚围巾", person:"老伴", items:[{color:"藏青",qty:3}], done:false, createdAt:now-1*864e5 }
+    },
+    shopping: {},
+    tutorials: {
+      seed_t1:{ title:"小熊玩偶全程教程（新手跟织）", url:"", cat:"玩偶", photo:"", createdAt:now-6*864e5 },
+      seed_t2:{ title:"平针围巾起针与收针方法", url:"", cat:"围巾", photo:"", createdAt:now-11*864e5 }
+    },
+    gifts: {
+      seed_g1:{ workId:"seed_w1", workName:"奶白小熊玩偶", person:"孙女", qty:1, date:new Date(now-2*864e5).toISOString().slice(0,10) },
+      seed_g2:{ workId:"seed_w3", workName:"鹅黄婴儿帽", person:"邻居王婶", qty:1, date:new Date(now-8*864e5).toISOString().slice(0,10) },
+      seed_g3:{ workId:"seed_w9", workName:"浅紫发带", person:"邻居王婶", qty:2, date:new Date(now-20*864e5).toISOString().slice(0,10) }
+    },
+    meta: { initialized:true, calcRefs: Object.assign({}, CALC_DEFAULTS) }
+  };
+}
+
+var seeding = false;
+function maybeSeed(){
+  if (seeding) return;
+  if (state.meta && state.meta.initialized) return;
+  if (Object.keys(state.works||{}).length) return;
+  seeding = true;
+  db.ref().update(seedData()).then(function(){ seeding = false; })
+    .catch(function(){ seeding = false; });
+}
+
+function initCloud(){
+  try {
+    if (typeof firebase === "undefined") throw new Error("sdk");
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+  } catch(e) {
+    showBanner("⚠ 连不上云端：页面脚本没加载成功。请检查网络后，关掉页面重新打开。");
+    renderAll();
+    return;
+  }
+  db.ref(".info/connected").on("value", function(snap){
+    cloudOK = snap.val() === true;
+    if (cloudOK && gotData) hideBanner();
+    if (!cloudOK && gotData) showBanner("⚠ 网络断开了：现在看到的是刚才的内容，等网络恢复会自动接着同步。");
+  });
+  ["works","yarn","wishlist","shopping","tutorials","gifts","meta"].forEach(function(key){
+    db.ref(key).on("value", function(snap){
+      state[key] = snap.val() || {};
+      gotData = true;
+      hideBanner();
+      if (key === "meta" || key === "works") maybeSeed();
+      renderAll();
+    }, function(){
+      showBanner("⚠ 连不上云端数据库：请检查网络，关掉页面重新打开试试。内容没有丢，等连上会自动显示。");
+    });
+  });
+  setTimeout(function(){
+    if (!gotData) showBanner("⚠ 云端连接有点慢：请检查网络信号，或关掉页面重新打开。页面本身没有坏。");
+  }, 9000);
+}
+function dbSet(path, val){ if (!db){ toast("云端还没连上，稍等一下"); return Promise.reject(new Error("offline")); } return db.ref(path).set(val); }
+function dbUpdate(path, val){ if (!db){ toast("云端还没连上，稍等一下"); return Promise.reject(new Error("offline")); } return db.ref(path).update(val); }
+function dbRemove(path){ if (!db){ toast("云端还没连上，稍等一下"); return Promise.reject(new Error("offline")); } return db.ref(path).remove(); }
+function dbPush(path, val){ if (!db){ toast("云端还没连上，稍等一下"); return Promise.reject(new Error("offline")); } return db.ref(path).push(val); }
+function newKey(path){ return db ? db.ref(path).push().key : "local_" + Date.now(); }
+
+/* ============ 派生数据 ============ */
+function entries(obj){ return Object.keys(obj||{}).map(function(k){ var v = obj[k]; v._id = k; return v; }); }
+function giftsForWork(wid){ return entries(state.gifts).filter(function(g){ return g.workId === wid; }); }
+function giftedQty(wid){ return giftsForWork(wid).reduce(function(s,g){ return s + num(g.qty); }, 0); }
+function remainingOf(w){ return Math.max(0, num(w.made) - giftedQty(w._id)); }
+function yarnByName(name){ return entries(state.yarn).find(function(y){ return y.name === name; }); }
+function lowYarns(){ return entries(state.yarn).filter(function(y){ return num(y.amount) < 1; }); }
+function openWishes(){ return entries(state.wishlist).filter(function(w){ return !w.done; }); }
+function wishShortage(w){
+  var short = [];
+  (w.items||[]).forEach(function(it){
+    var y = yarnByName(it.color);
+    var have = y ? num(y.amount) : 0;
+    if (have < num(it.qty)) short.push({ color: it.color, need: num(it.qty), have: have, lack: Math.round((num(it.qty)-have)*10)/10 });
+  });
+  return short;
+}
+function allShortages(){
+  var map = {};
+  openWishes().forEach(function(w){
+    wishShortage(w).forEach(function(s){
+      if (!map[s.color]) map[s.color] = 0;
+      map[s.color] += s.lack;
+    });
+  });
+  lowYarns().forEach(function(y){
+    if (!map[y.name]) map[y.name] = 0;
+    map[y.name] += Math.max(0, 1 - num(y.amount));
+  });
+  return Object.keys(map).map(function(k){ return { color:k, lack: Math.round(map[k]*10)/10 }; }).filter(function(x){ return x.lack > 0; });
+}
+
+/* ============ 提醒条 ============ */
+function renderReminders(){
+  var box = $("#reminders");
+  var lows = lowYarns(), open = openWishes();
+  if (!gotData || (!lows.length && !open.length)){ box.classList.remove("show"); box.innerHTML=""; return; }
+  var html = "";
+  if (lows.length) html += '<button type="button" class="remind" data-goto="yarn"><span class="dot" style="background:var(--bad)"></span>' + lows.length + ' 种线快没了：' + lows.map(function(y){ return esc(y.name) + ' 只剩 ' + fmtAmt(y.amount) + esc(y.unit||"团"); }).join("、") + '<span class="go">去看看 ›</span></button>';
+  if (open.length) html += '<button type="button" class="remind" data-goto="wish"><span class="dot" style="background:#d9a92c"></span>想做清单还有 ' + open.length + ' 件没做：' + open.map(function(w){ return esc(w.name); }).join("、") + '<span class="go">去看看 ›</span></button>';
+  box.innerHTML = html;
+  box.classList.add("show");
+  box.querySelectorAll("[data-goto]").forEach(function(b){
+    b.addEventListener("click", function(){ switchTab(b.getAttribute("data-goto")); window.scrollTo({top:0, behavior:"smooth"}); });
+  });
+}
+
+/* ============ 页签 ============ */
+function switchTab(tab){
+  document.querySelectorAll("#mainTabs button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab") === tab); });
+  ["works","yarn","wish","shop","tut"].forEach(function(t){ $("#page-"+t).classList.toggle("on", t === tab); });
+}
+document.querySelectorAll("#mainTabs button").forEach(function(b){
+  b.addEventListener("click", function(){ switchTab(b.getAttribute("data-tab")); });
+});
+
+/* ============ 作品：画廊 / 展示架 / 送人 ============ */
+var curView = "gallery", giftMode = "person";
+document.querySelectorAll("#viewSwitch button").forEach(function(b){
+  b.addEventListener("click", function(){
+    curView = b.getAttribute("data-view");
+    document.querySelectorAll("#viewSwitch button").forEach(function(x){ x.classList.toggle("on", x === b); });
+    renderWorks();
+  });
+});
+document.querySelectorAll("#giftSeg button").forEach(function(b){
+  b.addEventListener("click", function(){
+    giftMode = b.getAttribute("data-g");
+    document.querySelectorAll("#giftSeg button").forEach(function(x){ x.classList.toggle("on", x === b); });
+    renderGifts();
+  });
+});
+["searchInput","catFilter","sortSel"].forEach(function(id){
+  $("#"+id).addEventListener("input", renderWorks);
+});
+
+function filteredWorks(){
+  var q = $("#searchInput").value.trim().toLowerCase();
+  var cat = $("#catFilter").value;
+  var sort = $("#sortSel").value;
+  var list = entries(state.works).filter(function(w){
+    if (cat && w.cat !== cat) return false;
+    if (q){
+      var hay = (w.name + " " + (w.tags||"") + " " + (w.colors||[]).join(" ") + " " + w.cat).toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+  list.sort(function(a,b){
+    if (sort === "old") return num(a.createdAt) - num(b.createdAt);
+    if (sort === "likes") return num(b.likes) - num(a.likes);
+    if (sort === "name") return String(a.name).localeCompare(String(b.name), "zh");
+    return num(b.createdAt) - num(a.createdAt);
+  });
+  return list;
+}
+function thumbHTML(w, glyphSize){
+  if (w.photo) return '<img src="' + w.photo + '" alt="' + esc(w.name) + '" />';
+  var c1 = hexForName((w.colors||["奶白"])[0]);
+  var c2 = hexForName((w.colors||["奶白"])[1] || (w.colors||["奶白"])[0]);
+  return '<div style="position:absolute;inset:0;background:linear-gradient(135deg,' + c1 + ',' + c2 + ')"></div><div class="pat"></div><div class="glyph" style="font-size:' + (glyphSize||"3rem") + '">' + esc(String(w.name||"织").slice(0,1)) + '</div>';
+}
+function workCard(w){
+  var left = remainingOf(w);
+  return '<button type="button" class="card" data-work="' + w._id + '">'
+    + '<span class="thumb">' + thumbHTML(w) + (w.fav ? '<span class="favmark">★</span>' : '') + '</span>'
+    + '<span class="body" style="display:block"><span class="name">' + esc(w.name) + '</span>'
+    + '<span class="meta" style="display:block">' + esc(w.cat||"") + (w.date ? ' · ' + esc(w.date) : '') + ' · ♥ ' + num(w.likes) + '</span>'
+    + '<span class="qtyline" style="display:block">做了 ' + num(w.made) + ' 个 · 送出 ' + giftedQty(w._id) + ' 个 · <span class="left">还剩 ' + left + ' 个</span></span>'
+    + '</span></button>';
+}
+function renderWorks(){
+  var isGift = curView === "gifts";
+  $("#worksBrowse").style.display = isGift ? "none" : "";
+  $("#giftsBox").style.display = isGift ? "" : "none";
+  if (isGift){ renderGifts(); return; }
+  var list = filteredWorks();
+  var catSel = $("#catFilter");
+  var cats = {};
+  entries(state.works).forEach(function(w){ if (w.cat) cats[w.cat] = 1; });
+  var cur = catSel.value;
+  catSel.innerHTML = '<option value="">全部分类</option>' + Object.keys(cats).sort().map(function(c){ return '<option' + (c===cur?' selected':'') + '>' + esc(c) + '</option>'; }).join("");
+
+  var g = $("#galleryBox"), s = $("#shelfBox");
+  if (!list.length){
+    g.innerHTML = '<div class="empty">还没有作品。<br>点上面「＋ 添加作品」，把织好的东西放进来。</div>';
+    s.innerHTML = "";
+  } else {
+    g.innerHTML = '<div class="grid">' + list.map(workCard).join("") + '</div>';
+    var per = window.innerWidth >= 760 ? 4 : 3;
+    var rows = "";
+    for (var i=0;i<list.length;i+=per){
+      var chunk = list.slice(i, i+per);
+      rows += '<div class="shelf"><div class="shelf-row">' + chunk.map(function(w){
+        return '<button type="button" class="shelf-item" data-work="' + w._id + '"><span class="thumb" style="display:flex">' + thumbHTML(w, "2.2rem") + '</span><span class="plate">' + esc(w.name) + '<span>' + esc(w.cat||"") + ' · 还剩 ' + remainingOf(w) + ' 个</span></span></button>';
+      }).join("") + '</div><div class="board"></div></div>';
+    }
+    s.innerHTML = rows;
+  }
+  g.style.display = curView === "gallery" ? "" : "none";
+  s.style.display = curView === "shelf" ? "" : "none";
+  document.querySelectorAll("[data-work]").forEach(function(el){
+    el.addEventListener("click", function(){ openDetail(el.getAttribute("data-work")); });
+  });
+}
+
+/* ============ 送人视图 ============ */
+function renderGifts(){
+  var box = $("#giftList");
+  var gifts = entries(state.gifts).slice().sort(function(a,b){ return String(b.date||"").localeCompare(String(a.date||"")); });
+  if (!gifts.length){ box.innerHTML = '<div class="empty">还没有送出记录。<br>打开任意一件作品，点「记一笔送出」就能记下来。</div>'; return; }
+  if (giftMode === "all"){
+    box.innerHTML = '<div class="list">' + gifts.map(function(g){
+      return '<div class="row"><div class="head"><div><div class="title">' + esc(g.workName) + '</div><div class="desc">送给 ' + esc(g.person) + ' · ' + num(g.qty) + ' 个 · ' + esc(g.date||"") + '</div></div>'
+        + '<button class="btn small danger" style="margin-left:auto" data-delgift="' + g._id + '" type="button">删除</button></div></div>';
+    }).join("") + '</div>';
+  } else if (giftMode === "person"){
+    var byP = {};
+    gifts.forEach(function(g){ (byP[g.person] = byP[g.person] || []).push(g); });
+    box.innerHTML = Object.keys(byP).map(function(p){
+      var total = byP[p].reduce(function(s,g){ return s + num(g.qty); }, 0);
+      return '<div class="giftgroup"><h3>' + esc(p) + '（共收到 ' + total + ' 件）</h3><div class="list">' + byP[p].map(function(g){
+        return '<div class="row"><div class="head"><div><div class="title">' + esc(g.workName) + '</div><div class="desc">' + num(g.qty) + ' 个 · ' + esc(g.date||"") + '</div></div>'
+          + '<button class="btn small danger" style="margin-left:auto" data-delgift="' + g._id + '" type="button">删除</button></div></div>';
+      }).join("") + '</div></div>';
+    }).join("");
+  } else {
+    var byW = {};
+    gifts.forEach(function(g){ (byW[g.workName] = byW[g.workName] || []).push(g); });
+    box.innerHTML = Object.keys(byW).map(function(name){
+      var total = byW[name].reduce(function(s,g){ return s + num(g.qty); }, 0);
+      var wk = entries(state.works).find(function(w){ return w.name === name; });
+      var leftTxt = wk ? ' · 做了 ' + num(wk.made) + ' 个，还剩 ' + remainingOf(wk) + ' 个' : '';
+      return '<div class="giftgroup"><h3>' + esc(name) + '（共送出 ' + total + ' 个' + leftTxt + '）</h3><div class="list">' + byW[name].map(function(g){
+        return '<div class="row"><div class="head"><div><div class="title">送给 ' + esc(g.person) + '</div><div class="desc">' + num(g.qty) + ' 个 · ' + esc(g.date||"") + '</div></div>'
+          + '<button class="btn small danger" style="margin-left:auto" data-delgift="' + g._id + '" type="button">删除</button></div></div>';
+      }).join("") + '</div></div>';
+    }).join("");
+  }
+  box.querySelectorAll("[data-delgift]").forEach(function(b){
+    b.addEventListener("click", function(){
+      askConfirm("删掉这条送出记录？", function(){ dbRemove("gifts/" + b.getAttribute("data-delgift")).then(function(){ toast("已删除"); }); });
+    });
+  });
+}
+
+/* ============ 作品详情 ============ */
+function openDetail(wid){
+  var w = state.works[wid]; if (!w) return;
+  w._id = wid;
+  var gifts = giftsForWork(wid);
+  var left = remainingOf(w);
+  var img = w.photo
+    ? '<img class="detailimg" src="' + w.photo + '" alt="' + esc(w.name) + '" />'
+    : '<div class="detailpat" style="background:linear-gradient(135deg,' + hexForName((w.colors||["奶白"])[0]) + ',' + hexForName((w.colors||["奶白"])[1] || (w.colors||["奶白"])[0]) + ')"><div class="pat" style="position:absolute;inset:0;background-image:repeating-linear-gradient(0deg, rgba(255,255,255,.20) 0 3px, transparent 3px 12px), repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 3px, transparent 3px 12px)"></div><div style="font-size:4.4rem;font-weight:900;color:rgba(255,255,255,.92);text-shadow:0 2px 8px rgba(0,0,0,.25);position:relative">' + esc(String(w.name||"织").slice(0,1)) + '</div></div>';
+  var kv = function(k,v){ return v ? '<div class="kv"><b>' + k + '</b><span>' + esc(v) + '</span></div>' : ''; };
+  $("#detailSheet").innerHTML =
+    '<h2>' + esc(w.name) + (w.fav ? ' <span style="color:#e8a13a">★</span>' : '') + '</h2>' + img
+    + '<div style="margin-top:12px">'
+    + kv("分类", w.cat) + kv("完成日期", w.date)
+    + '<div class="kv"><b>数量</b><span>做了 ' + num(w.made) + ' 个 · 送出 ' + giftedQty(wid) + ' 个 · <b>还剩 ' + left + ' 个</b></span></div>'
+    + kv("用的线", w.material) + kv("钩针 / 棒针", w.hook) + kv("耗时", w.hours ? w.hours + " 小时" : "")
+    + kv("难度", w.difficulty)
+    + ((w.colors&&w.colors.length) ? '<div class="kv"><b>配色</b><span>' + w.colors.map(function(c){ return '<span class="tag"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:' + hexForName(c) + ';border:1px solid var(--line);vertical-align:-1px;margin-right:5px"></span>' + esc(c) + '</span>'; }).join("") + '</span></div>' : '')
+    + (w.tags ? '<div class="kv"><b>标签</b><span>' + esc(w.tags) + '</span></div>' : '')
+    + (w.desc ? '<div class="kv"><b>小记</b><span>' + esc(w.desc) + '</span></div>' : '')
+    + '</div>'
+    + (gifts.length ? '<h3 style="margin:16px 0 4px">送出记录</h3>' + gifts.map(function(g){ return '<div class="kv"><b>' + esc(g.date||"") + '</b><span>送给 ' + esc(g.person) + ' · ' + num(g.qty) + ' 个</span></div>'; }).join("") : '')
+    + '<div class="actions">'
+    + '<button class="btn" id="dLike" type="button">♥ 点赞（' + num(w.likes) + '）</button>'
+    + '<button class="btn" id="dFav" type="button">' + (w.fav ? '★ 已收藏' : '☆ 收藏') + '</button>'
+    + '<button class="btn primary" id="dGift" type="button">记一笔送出</button>'
+    + '</div><div class="actions">'
+    + '<button class="btn" id="dEdit" type="button">编辑</button>'
+    + '<button class="btn danger" id="dDel" type="button">删除作品</button>'
+    + '<button class="btn" id="dClose" type="button">关闭</button>'
+    + '</div>';
+  $("#detailMask").classList.add("show");
+  $("#dClose").addEventListener("click", closeDetail);
+  $("#dLike").addEventListener("click", function(){ dbUpdate("works/" + wid, { likes: num(w.likes) + 1 }); });
+  $("#dFav").addEventListener("click", function(){ dbUpdate("works/" + wid, { fav: !w.fav }); });
+  $("#dEdit").addEventListener("click", function(){ closeDetail(); openWorkForm(wid); });
+  $("#dDel").addEventListener("click", function(){
+    askConfirm("确定删掉「" + w.name + "」吗？删了就找不回来了。", function(){
+      dbRemove("works/" + wid).then(function(){ closeDetail(); toast("已删除"); });
+    });
+  });
+  $("#dGift").addEventListener("click", function(){ closeDetail(); openGiftForm(w); });
+}
+function closeDetail(){ $("#detailMask").classList.remove("show"); }
+$("#detailMask").addEventListener("click", function(e){ if (e.target === this) closeDetail(); });
+
+/* ============ 通用表单 ============ */
+var formCleanup = null;
+function openForm(html, onOpen){
+var sheet = $("#formSheet");
+sheet.innerHTML = html;
+$("#formMask").classList.add("show");
+if (formCleanup) formCleanup();
+formCleanup = onOpen? onOpen(sheet): null;
+}
+function closeForm(){ $("#formMask").classList.remove("show"); if (formCleanup){ formCleanup(); formCleanup = null;}}
+$("#formMask").addEventListener("click", function(e){ if (e.target === this) closeForm();});
+function photoFieldHTML(existing){
+return '<label>照片（可不传）</label>'
++ '<input type="file" data-photo accept="image/*" />'
++ '<img class="preview" data-preview alt="照片预览" />'
++ (existing? '<p class="hint">已有一张照片；不重新选就是保留原来的。</p>': '');
+}
+function wirePhoto(sheet, onColor){
+var input = sheet.querySelector("[data-photo]");
+var preview = sheet.querySelector("[data-preview]");
+var result = { dataUrl: null};
+input.addEventListener("change", function(){
+var file = input.files && input.files[0];
+if (!file) return;
+loadImageFile(file).then(function(r){
+result.dataUrl = compressImage(r.img);
+preview.src = result.dataUrl; preview.style.display = "block";
+if (onColor){
+var rgb = dominantColor(r.img);
+if (rgb) onColor(nearestColorName(rgb[0], rgb[1], rgb[2]), rgb);
+}
+URL.revokeObjectURL(r.url);
+}).catch(function(){ toast("这张照片打不开，换一张试试");});
+});
+return result;
+}
+var CATS = ["玩偶","围巾","帽子","手套","毛衣","毯子","家居","配饰","其他"];
+
+/* ============ 作品表单 ============ */
+function openWorkForm(wid){
+var w = wid? state.works[wid]: null;
+var cats = CATS.map(function(c){ return '<option' + (w && w.cat===c? ' selected':'') + '>' + c + '</option>';}).join("");
+openForm(
+'<h2>' + (w? "编辑作品": "添加作品") + '</h2>'
++ '<label>作品名字</label><input id="f_name" value="' + esc(w? w.name: "") + '" placeholder="比如：奶白小熊玩偶" />'
++ '<label>分类</label><select id="f_cat">' + cats + '</select>'
++ '<label>做了几个</label><input id="f_made" type="number" min="0" step="1" value="' + (w? num(w.made): 1) + '" />'
++ '<label>完成日期</label><input id="f_date" type="date" value="' + esc(w? (w.date||todayStr()): todayStr()) + '" />'
++ '<label>用的什么线</label><input id="f_material" value="' + esc(w? w.material: "") + '" placeholder="比如：奶白四股棉线" />'
++ '<label>钩针 / 棒针</label><input id="f_hook" value="' + esc(w? w.hook: "") + '" placeholder="比如：3.0mm" />'
++ '<label>大概耗时（小时）</label><input id="f_hours" type="number" min="0" step="0.5" value="' + (w? num(w.hours): "") + '" />'
++ '<label>难度</label><select id="f_diff">' + ["简单","中等","较难"].map(function(d){ return '<option' + (w && w.difficulty===d? ' selected':'') + '>' + d + '</option>';}).join("") + '</select>'
++ '<label>配色（逗号隔开）</label><input id="f_colors" value="' + esc(w? (w.colors||[]).join("，"): "") + '" placeholder="比如：奶白，浅棕" />'
++ '<label>标签（逗号隔开）</label><input id="f_tags" value="' + esc(w? w.tags: "") + '" placeholder="比如：送孩子，摆件" />'
++ '<label>小记</label><textarea id="f_desc" placeholder="想记的话、送给谁、有什么讲究…">' + esc(w? w.desc: "") + '</textarea>'
++ photoFieldHTML(w && w.photo)
++ '<div class="btnrow"><button class="btn" id="f_cancel" type="button">取消</button><button class="btn primary" id="f_save" type="button">保存</button></div>',
+function(sheet){
+var photo = wirePhoto(sheet);
+sheet.querySelector("#f_cancel").addEventListener("click", closeForm);
+sheet.querySelector("#f_save").addEventListener("click", function(){
+var name = sheet.querySelector("#f_name").value.trim();
+if (!name){ toast("先给作品起个名字"); return;}
+var colors = sheet.querySelector("#f_colors").value.split(/[,，、]/).map(function(s){ return s.trim();}).filter(Boolean);
+var data = {
+name: name,
+cat: sheet.querySelector("#f_cat").value,
+made: Math.max(0, Math.round(num(sheet.querySelector("#f_made").value, 1))),
+date: sheet.querySelector("#f_date").value || todayStr(),
+material: sheet.querySelector("#f_material").value.trim(),
+hook: sheet.querySelector("#f_hook").value.trim(),
+hours: num(sheet.querySelector("#f_hours").value),
+difficulty: sheet.querySelector("#f_diff").value,
+colors: colors,
+tags: sheet.querySelector("#f_tags").value.trim(),
+desc: sheet.querySelector("#f_desc").value.trim(),
+photo: photo.dataUrl!== null? photo.dataUrl: (w? (w.photo||""): ""),
+likes: w? num(w.likes): 0,
+fav: w?!!w.fav: false,
+createdAt: w? num(w.createdAt, Date.now()): Date.now()
+};
+var p = wid? dbSet("works/" + wid, data): dbPush("works", data);
+p.then(function(){ closeForm(); toast("保存好了");}).catch(function(){});
+});
+return null;
+});
+}
+$("#addWorkBtn").addEventListener("click", function(){ openWorkForm(null);});
+
+/* ============ 送出表单 ============ */
+function openGiftForm(w){
+openForm(
+'<h2>记一笔送出</h2>'
++ '<p class="hint">「' + esc(w.name) + '」做了 ' + num(w.made) + ' 个，已经送出 ' + giftedQty(w._id) + ' 个，还剩 ' + remainingOf(w) + ' 个。</p>'
++ '<label>送给谁</label><input id="g_person" placeholder="比如：孙女、邻居王婶" />'
++ '<label>送了几个</label><input id="g_qty" type="number" min="1" step="1" value="1" />'
++ '<label>哪天送的</label><input id="g_date" type="date" value="' + todayStr() + '" />'
++ '<div class="btnrow"><button class="btn" id="g_cancel" type="button">取消</button><button class="btn primary" id="g_save" type="button">记下来</button></div>',
+function(sheet){
+sheet.querySelector("#g_cancel").addEventListener("click", closeForm);
+sheet.querySelector("#g_save").addEventListener("click", function(){
+var person = sheet.querySelector("#g_person").value.trim();
+var qty = Math.round(num(sheet.querySelector("#g_qty").value, 1));
+if (!person){ toast("写一下送给谁"); return;}
+if (qty < 1){ toast("数量至少是 1"); return;}
+dbPush("gifts", { workId: w._id, workName: w.name, person: person, qty: qty, date: sheet.querySelector("#g_date").value || todayStr()})
+.then(function(){ closeForm(); toast("记好了");}).catch(function(){});
+});
+return null;
+});
+}
+
+/* ============ 毛线库存 ============ */
+function renderYarn(){
+var list = entries(state.yarn).sort(function(a,b){ return num(a.amount) - num(b.amount);});
+var box = $("#yarnList");
+if (!list.length){ box.innerHTML = '<div class="empty">还没有毛线记录。<br>点「＋ 添加毛线」，把家里的线都记进来。</div>'; return;}
+box.innerHTML = list.map(function(y){
+var low = num(y.amount) < 1;
+var sw = y.photo? '<img src="' + y.photo + '" alt="' + esc(y.name) + '" />': '';
+return '<div class="row"><div class="head">'
++ '<div class="swatch" style="background:' + esc(y.hex || hexForName(y.name)) + '">' + sw + '</div>'
++ '<div><div class="title">' + esc(y.name) + '</div><div class="desc">' + esc(y.note || "") + '</div>' + (low? '<span class="lowtag">快没了</span>': '') + '</div>'
++ '<div class="amount' + (low? ' low': '') + '"><span class="num">' + fmtAmt(y.amount) + '</span> <span class="unit">' + esc(y.unit || "团") + '</span><div class="desc">剩余</div></div>'
++ '</div><div class="stepper">'
++ '<button type="button" data-minus="' + y._id + '">用掉' + (y.unit === "克"? " 10 克": "一团") + '</button>'
++ '<button type="button" class="plus" data-plus="' + y._id + '">补' + (y.unit === "克"? " 10 克": "一团") + '</button>'
++ '<button type="button" data-edityarn="' + y._id + '">编辑</button>'
++ '<button type="button" data-delyarn="' + y._id + '">删除</button>'
++ '</div></div>';
+}).join("");
+function step(id, delta){
+var y = state.yarn[id]; if (!y) return;
+var stepAmt = y.unit === "克"? 10: (delta < 0? -0.5: 1);
+var v = Math.max(0, Math.round((num(y.amount) + stepAmt) * 10) / 10);
+dbUpdate("yarn/" + id, { amount: v});
+}
+box.querySelectorAll("[data-minus]").forEach(function(b){ b.addEventListener("click", function(){ step(b.getAttribute("data-minus"), -1);});});
+box.querySelectorAll("[data-plus]").forEach(function(b){ b.addEventListener("click", function(){ step(b.getAttribute("data-plus"), 1);});});
+box.querySelectorAll("[data-edityarn]").forEach(function(b){ b.addEventListener("click", function(){ openYarnForm(b.getAttribute("data-edityarn"));});});
+box.querySelectorAll("[data-delyarn]").forEach(function(b){ b.addEventListener("click", function(){
+var y = state.yarn[b.getAttribute("data-delyarn")];
+if (y) askConfirm("删掉「" + y.name + "」这条库存？", function(){ dbRemove("yarn/" + b.getAttribute("data-delyarn")).then(function(){ toast("已删除"); }); });
+});});
+}
+function openYarnForm(yid){
+var y = yid? state.yarn[yid]: null;
+openForm(
+'<h2>' + (y? "编辑毛线": "添加毛线") + '</h2>'
++ photoFieldHTML(y && y.photo)
++ '<div class="colorhit" id="y_hit" style="display:none"><div class="swatch" id="y_hitSw"></div><span id="y_hitTx"></span></div>'
++ '<p class="hint">先传一张毛线的照片，会自动认出颜色帮你填好，不对再改。</p>'
++ '<label>颜色名</label><input id="y_name" value="' + esc(y? y.name: "") + '" placeholder="比如：奶白、浅蓝、鹅黄" />'
++ '<label>色块颜色</label><input id="y_hex" type="color" value="' + esc(y? (y.hex || hexForName(y.name)): "#F5EFE0") + '" style="padding:4px; height:52px" />'
++ '<label>还剩多少</label><input id="y_amount" type="number" min="0" step="0.5" value="' + (y? num(y.amount): 1) + '" />'
++ '<label>单位</label><select id="y_unit"><option' + (y && y.unit==="团"? ' selected':'') + '>团</option><option' + (y && y.unit==="克"? ' selected':'') + '>克</option></select>'
++ '<label>备注（什么线、几股）</label><input id="y_note" value="' + esc(y? y.note: "") + '" placeholder="比如：四股棉线" />'
++ '<div class="btnrow"><button class="btn" id="y_cancel" type="button">取消</button><button class="btn primary" id="y_save" type="button">保存</button></div>',
+function(sheet){
+var photo = wirePhoto(sheet, function(match){
+var hit = sheet.querySelector("#y_hit");
+hit.style.display = "flex";
+sheet.querySelector("#y_hitSw").style.background = match[1];
+sheet.querySelector("#y_hitTx").textContent = "认出来像是：" + match[0];
+sheet.querySelector("#y_name").value = match[0];
+sheet.querySelector("#y_hex").value = match[1];
+});
+sheet.querySelector("#y_cancel").addEventListener("click", closeForm);
+sheet.querySelector("#y_save").addEventListener("click", function(){
+var name = sheet.querySelector("#y_name").value.trim();
+if (!name){ toast("写一下颜色名"); return;}
+var data = {
+name: name,
+hex: sheet.querySelector("#y_hex").value,
+amount: Math.max(0, num(sheet.querySelector("#y_amount").value)),
+unit: sheet.querySelector("#y_unit").value,
+note: sheet.querySelector("#y_note").value.trim(),
+photo: photo.dataUrl!== null? photo.dataUrl: (y? (y.photo || ""): "")
+};
+var p = yid? dbSet("yarn/" + yid, data): dbPush("yarn", data);
+p.then(function(){ closeForm(); toast("保存好了");}).catch(function(){});
+});
+return null;
+});
+}
+$("#addYarnBtn").addEventListener("click", function(){ openYarnForm(null);});
+
+/* ============ 想做清单 + 计算器 ============ */
+function renderWish(){
+var list = entries(state.wishlist).sort(function(a,b){ return num(a.createdAt) - num(b.createdAt);});
+var box = $("#wishList");
+if (!list.length){ box.innerHTML = '<div class="empty">想做清单是空的。<br>想织什么先记下来，还能自动算线够不够。</div>';}
+else box.innerHTML = list.map(function(w){
+var short = wishShortage(w);
+var items = (w.items||[]).map(function(it){
+var y = yarnByName(it.color);
+var have = y? num(y.amount): 0;
+var ok = have >= num(it.qty);
+return '<span class="tag ' + (ok? "good": "bad") + '">' + esc(it.color) + ' 要 ' + fmtAmt(it.qty) + ' 团 · 有 ' + fmtAmt(have) + ' 团 ' + (ok? "✓ 够": "✗ 差 " + fmtAmt(num(it.qty)-have)) + '</span>';
+}).join("");
+return '<div class="row"><div class="head"><div><div class="title">' + esc(w.name) + (w.done? ' <span class="tag good">已做好</span>': '') + '</div>'
++ '<div class="desc">' + (w.person? '给 ' + esc(w.person) + ' 织': '') + '</div></div></div>'
++ '<div style="margin-top:8px">' + items + '</div>'
++ (short.length &&!w.done? '<div class="desc" style="color:var(--bad); font-weight:700; margin-top:6px">还差：' + short.map(function(s){ return esc(s.color) + ' ' + fmtAmt(s.lack) + ' 团';}).join("、") + '（采购清单里已经自动记上了）</div>': '')
++ '<div class="actions">'
++ (!w.done? '<button class="btn primary small" data-donewish="' + w._id + '" type="button">做好了，转成作品</button>': '')
++ '<button class="btn small" data-delwish="' + w._id + '" type="button">删除</button>'
++ '</div></div>';
+}).join("");
+box.querySelectorAll("[data-donewish]").forEach(function(b){
+b.addEventListener("click", function(){
+var w = state.wishlist[b.getAttribute("data-donewish")]; if (!w) return;
+dbPush("works", {
+name: w.name, cat: "其他", made: 1, date: todayStr(), material: (w.items||[]).map(function(i){ return i.color;}).join("、"),
+hook: "", hours: 0, difficulty: "中等", colors: (w.items||[]).map(function(i){ return i.color;}),
+tags: w.person? "给" + w.person: "", desc: "", photo: "", likes: 0, fav: false, createdAt: Date.now()
+}).then(function(){
+return dbUpdate("wishlist/" + w._id, { done: true});
+}).then(function(){ toast("已经放进作品展示了"); switchTab("works");}).catch(function(){});
+});
+});
+box.querySelectorAll("[data-delwish]").forEach(function(b){
+b.addEventListener("click", function(){ askConfirm("删掉这条想做记录？", function(){ dbRemove("wishlist/" + b.getAttribute("data-delwish")); }); });
+});
+renderCalc();
+}
+function openWishForm(){
+var yarnNames = entries(state.yarn).map(function(y){ return y.name;});
+var colorOpts = (yarnNames.length? yarnNames: COLOR_TABLE.map(function(c){ return c[0];})).map(function(n){ return '<option>' + esc(n) + '</option>';}).join("");
+function itemRow(){
+return '<div class="witem" style="display:flex; gap:8px; margin-top:8px"><select class="wi_color" style="flex:1; border:1.5px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); padding:10px">' + colorOpts + '</select>'
++ '<input class="wi_qty" type="number" min="0" step="0.5" value="2" style="width:96px" /><span style="align-self:center; font-weight:700">团</span></div>';
+}
+openForm(
+'<h2>添加想做的</h2>'
++ '<label>想织什么</label><input id="w_name" placeholder="比如：小马甲、厚围巾" />'
++ '<label>织给谁</label><input id="w_person" placeholder="比如：孙女、老伴" />'
++ '<label>要用哪几种线、各几团</label><div id="w_items">' + itemRow() + '</div>'
++ '<button class="btn small" id="w_additem" type="button" style="margin-top:10px">＋ 再加一种颜色</button>'
++ '<div class="btnrow"><button class="btn" id="w_cancel" type="button">取消</button><button class="btn primary" id="w_save" type="button">保存</button></div>',
+function(sheet){
+sheet.querySelector("#w_additem").addEventListener("click", function(){
+var d = document.createElement("div"); d.innerHTML = itemRow();
+sheet.querySelector("#w_items").appendChild(d.firstChild);
+});
+sheet.querySelector("#w_cancel").addEventListener("click", closeForm);
+sheet.querySelector("#w_save").addEventListener("click", function(){
+var name = sheet.querySelector("#w_name").value.trim();
+if (!name){ toast("写一下想织什么"); return;}
+var items = [];
+sheet.querySelectorAll(".witem").forEach(function(r){
+var c = r.querySelector(".wi_color").value;
+var q = num(r.querySelector(".wi_qty").value);
+if (c && q > 0) items.push({ color: c, qty: q});
+});
+dbPush("wishlist", { name: name, person: sheet.querySelector("#w_person").value.trim(), items: items, done: false, createdAt: Date.now()})
+.then(function(){ closeForm(); toast("记好了");}).catch(function(){});
+});
+return null;
+});
+}
+$("#addWishBtn").addEventListener("click", openWishForm);
+
+function calcRefs(){ return Object.assign({}, CALC_DEFAULTS, (state.meta && state.meta.calcRefs) || {});}
+function renderCalc(){
+var refs = calcRefs();
+var box = $("#calcRefs");
+box.innerHTML = Object.keys(refs).map(function(k){
+return '<span style="font-weight:700">' + esc(k) + ' 大约用（团）</span><input type="number" min="0" step="1" data-ref="' + esc(k) + '" value="' + num(refs[k]) + '" />';
+}).join("");
+box.querySelectorAll("[data-ref]").forEach(function(inp){
+inp.addEventListener("change", function(){
+var r = calcRefs(); r[inp.getAttribute("data-ref")] = Math.max(0, num(inp.value));
+dbUpdate("meta", { calcRefs: r, initialized: true});
+});
+});
+var kindSel = $("#calcKind"), yarnSel = $("#calcYarn");
+var curK = kindSel.value, curY = yarnSel.value;
+kindSel.innerHTML = Object.keys(refs).map(function(k){ return '<option' + (k===curK?' selected':'') + '>' + esc(k) + '</option>';}).join("");
+var yarns = entries(state.yarn);
+yarnSel.innerHTML = yarns.length
+? yarns.map(function(y){ return '<option' + (y.name===curY?' selected':'') + '>' + esc(y.name) + '</option>';}).join("")
+: '<option value="">（先去毛线库存里添加）</option>';
+updateCalcOut();
+}
+function updateCalcOut(){
+var refs = calcRefs();
+var kind = $("#calcKind").value, yname = $("#calcYarn").value;
+var out = $("#calcOut");
+if (!kind ||!yname){ out.textContent = ""; return;}
+var need = num(refs[kind]);
+var y = yarnByName(yname);
+var have = y? num(y.amount): 0;
+if (have >= need) out.innerHTML = '<span style="color:var(--good)">够啦 ✓</span> 织' + esc(kind) + '要 ' + need + ' 团，' + esc(yname) + '有 ' + fmtAmt(have) + ' 团。';
+else out.innerHTML = '<span style="color:var(--bad)">还差 ' + fmtAmt(need - have) + ' 团</span> 织' + esc(kind) + '要 ' + need + ' 团，' + esc(yname) + '只有 ' + fmtAmt(have) + ' 团，去采购清单看看吧。';
+}
+$("#calcKind").addEventListener("change", updateCalcOut);
+$("#calcYarn").addEventListener("change", updateCalcOut);
+
+/* ============ 采购清单 ============ */
+function renderShop(){
+var autos = allShortages();
+$("#shopAuto").innerHTML = autos.length
+? '<div class="row">' + autos.map(function(a){
+return '<div class="checkline"><span>' + esc(a.color) + '线 · 还差约 ' + fmtAmt(a.lack) + ' 团</span></div>';
+}).join("") + '<p class="hint">这是根据库存和想做清单自动算出来的，不用手动记。</p></div>'
+: '<div class="row">暂时没有缺的线，库存都够用。</div>';
+var items = entries(state.shopping).sort(function(a,b){ return num(a.createdAt) - num(b.createdAt);});
+$("#shopManual").innerHTML = (items.length? items.map(function(it){
+return '<label class="checkline' + (it.done? ' done': '') + '"><input type="checkbox" data-shopchk="' + it._id + '"' + (it.done? ' checked': '') + ' /><span>' + esc(it.text) + (it.qty? ' · ' + esc(it.qty): '') + '</span><button class="btn small danger del" data-shopdel="' + it._id + '" type="button">删除</button></label>';
+}).join(""): '<div class="desc" style="color:var(--ink2)">还没有手动添加的条目。</div>');
+document.querySelectorAll("[data-shopchk]").forEach(function(c){
+c.addEventListener("change", function(){ dbUpdate("shopping/" + c.getAttribute("data-shopchk"), { done: c.checked});});
+});
+document.querySelectorAll("[data-shopdel]").forEach(function(b){
+b.addEventListener("click", function(e){ e.preventDefault(); dbRemove("shopping/" + b.getAttribute("data-shopdel"));});
+});
+}
+$("#addShopBtn").addEventListener("click", function(){
+openForm(
+'<h2>往采购清单加一条</h2>'
++ '<label>买什么</label><input id="s_text" placeholder="比如：浅粉四股棉线" />'
++ '<label>买多少（可不写）</label><input id="s_qty" placeholder="比如：2 团" />'
++ '<div class="btnrow"><button class="btn" id="s_cancel" type="button">取消</button><button class="btn primary" id="s_save" type="button">加上</button></div>',
+function(sheet){
+sheet.querySelector("#s_cancel").addEventListener("click", closeForm);
+sheet.querySelector("#s_save").addEventListener("click", function(){
+var t = sheet.querySelector("#s_text").value.trim();
+if (!t){ toast("写一下买什么"); return;}
+dbPush("shopping", { text: t, qty: sheet.querySelector("#s_qty").value.trim(), done: false, createdAt: Date.now()})
+.then(function(){ closeForm(); toast("加上了");}).catch(function(){});
+});
+return null;
+});
+});
+$("#copyShopBtn").addEventListener("click", function(){
+var lines = [""];
+allShortages().forEach(function(a){ lines.push("· " + a.color + "线 还差约 " + fmtAmt(a.lack) + " 团");});
+entries(state.shopping).filter(function(i){ return!i.done;}).forEach(function(i){ lines.push("· " + i.text + (i.qty? " " + i.qty: ""));});
+var text = lines.join("\n");
+function done(){ toast("清单复制好了，去微信粘贴发送就行");}
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text); done();});
+else { fallbackCopy(text); done();}
+});
+function fallbackCopy(text){
+var ta = document.createElement("textarea");
+ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta); ta.select();
+try { document.execCommand("copy");} catch(e){}
+document.body.removeChild(ta);
+}
+
+/* ============ 教程收藏 ============ */
+function renderTut(){
+var cat = $("#tutCatFilter").value;
+var list = entries(state.tutorials).filter(function(t){ return!cat || t.cat === cat;})
+.sort(function(a,b){ return num(b.createdAt) - num(a.createdAt);});
+var box = $("#tutList");
+if (!list.length){ box.innerHTML = '<div class="empty">还没有收藏的教程。<br>看到好的编织教程，把链接或截图存进来，要织的时候翻出来看。</div>'; return;}
+box.innerHTML = list.map(function(t){
+return '<div class="row">'
++ (t.photo? '<img src="' + t.photo + '" alt="' + esc(t.title) + '" style="width:100%; border-radius:12px; margin-bottom:10px" />': '')
++ '<div class="head"><div><div class="title">' + esc(t.title) + '</div><div class="desc"><span class="tag">' + esc(t.cat || "其他") + '</span></div></div></div>'
++ '<div class="actions">'
++ (t.url? '<a class="btn primary small" href="' + esc(t.url) + '" target="_blank" rel="noopener" style="text-decoration:none">打开教程</a>': '')
++ '<button class="btn small danger" data-deltut="' + t._id + '" type="button">删除</button>'
++ '</div></div>';
+}).join("");
+box.querySelectorAll("[data-deltut]").forEach(function(b){
+b.addEventListener("click", function(){ askConfirm("删掉这条教程收藏？", function(){ dbRemove("tutorials/" + b.getAttribute("data-deltut")); }); });
+});
+}
+$("#tutCatFilter").addEventListener("change", renderTut);
+$("#addTutBtn").addEventListener("click", function(){
+openForm(
+'<h2>添加教程</h2>'
++ '<label>教程标题</label><input id="t_title" placeholder="比如：小熊玩偶全程教程" />'
++ '<label>分类</label><select id="t_cat">' + ["玩偶","围巾","帽子","毛衣","毯子","基础针法","其他"].map(function(c){ return '<option>' + c + '</option>';}).join("") + '</select>'
++ '<label>教程链接（可不填）</label><input id="t_url" placeholder="把视频或网页的链接粘贴到这里" />'
++ photoFieldHTML("")
++ '<p class="hint">没有链接也没关系，可以把教程截图传上来存着。</p>'
++ '<div class="btnrow"><button class="btn" id="t_cancel" type="button">取消</button><button class="btn primary" id="t_save" type="button">保存</button></div>',
+function(sheet){
+var photo = wirePhoto(sheet);
+sheet.querySelector("#t_cancel").addEventListener("click", closeForm);
+sheet.querySelector("#t_save").addEventListener("click", function(){
+var title = sheet.querySelector("#t_title").value.trim();
+if (!title){ toast("写一下教程标题"); return;}
+dbPush("tutorials", { title: title, cat: sheet.querySelector("#t_cat").value, url: sheet.querySelector("#t_url").value.trim(), photo: photo.dataUrl || "", createdAt: Date.now()})
+.then(function(){ closeForm(); toast("保存好了");}).catch(function(){});
+});
+return null;
+});
+});
+
+/* ============ 大字模式 ============ */
+var bigBtn = $("#bigTextBtn");
+function applyBig(on){
+document.documentElement.classList.toggle("bigtext", on);
+bigBtn.textContent = "大字：" + (on? "开": "关");
+bigBtn.classList.toggle("on", on);
+}
+try { applyBig(localStorage.getItem("bz_bigtext") === "1");} catch(e){ applyBig(false);}
+bigBtn.addEventListener("click", function(){
+var on =!document.documentElement.classList.contains("bigtext");
+applyBig(on);
+try { localStorage.setItem("bz_bigtext", on? "1": "0");} catch(e){}
+});
+
+/* ============ 备份 / 恢复 ============ */
+$("#backupBtn").addEventListener("click", function(){ $("#backupMask").classList.add("show");});
+$("#backupClose").addEventListener("click", function(){ $("#backupMask").classList.remove("show");});
+$("#backupMask").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show");});
+$("#exportBtn").addEventListener("click", function(){
+var data = { works: state.works, yarn: state.yarn, wishlist: state.wishlist, shopping: state.shopping, tutorials: state.tutorials, gifts: state.gifts, meta: state.meta, exportedAt: new Date().toISOString()};
+var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json"});
+var a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = "编织展示库备份-" + todayStr() + ".json";
+document.body.appendChild(a); a.click();
+setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove();}, 500);
+toast("备份文件下载好了");
+});
+$("#importFile").addEventListener("change", function(){
+var file = this.files && this.files[0];
+if (!file) return;
+var reader = new FileReader();
+reader.onload = function(){
+try {
+var data = JSON.parse(reader.result);
+if (!data || typeof data!== "object" ||!("works" in data)) throw new Error("bad");
+var payload = {
+works: data.works || {}, yarn: data.yarn || {}, wishlist: data.wishlist || {},
+shopping: data.shopping || {}, tutorials: data.tutorials || {}, gifts: data.gifts || {},
+meta: Object.assign({}, data.meta || {}, { initialized: true})
+};
+askConfirm("导入会覆盖现在的全部内容，确定恢复这份备份吗？", function(){
+db.ref().update(payload).then(function(){
+toast("恢复好了");
+$("#backupMask").classList.remove("show");
+}).catch(function(){ toast("恢复失败，云端还没连上");});
+});
+} catch(e){ toast("这个文件不对，导不进来");}
+};
+reader.readAsText(file);
+this.value = "";
+});
+
+/* ============ 总渲染 + 启动 ============ */
+function renderAll(){
+renderReminders();
+renderWorks();
+renderYarn();
+renderWish();
+renderShop();
+renderTut();
+}
+window.addEventListener("resize", function(){ if (curView === "shelf") renderWorks();});
+renderAll();
+initCloud();
+})();
+</script>
+</body>
+</html>
