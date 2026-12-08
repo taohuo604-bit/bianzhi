@@ -282,7 +282,6 @@
       <div id="showcaseBox"></div>
     </div>
     <nav class="menu">
-      <button type="button" data-goto="works"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="36" height="30" rx="4"/><circle cx="17" cy="19" r="3.5"/><path d="M8 35 L20 25 L28 31 L34 26 L40 31"/></svg></span><span>看作品<span class="sub2">织好的东西都在这儿</span></span></button>
       <button type="button" data-goto="shelf"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15 H43"/><path d="M5 36 H43"/><rect x="13" y="7" width="7" height="8"/><rect x="28" y="7" width="7" height="8"/><rect x="17" y="28" width="7" height="8"/><rect x="30" y="28" width="7" height="8"/></svg></span><span>展示架<span class="sub2">把作品摆起来看</span></span></button>
       <button type="button" data-goto="yarn"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="16"/><path d="M10 17 Q24 25 38 17"/><path d="M9 26 Q24 34 39 26"/><path d="M17 10 Q23 24 17 38"/></svg></span><span>毛线库存<span class="sub2">每种线还剩多少</span></span></button>
       <button type="button" data-goto="wish"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 41 C11 32 7.5 24 7.5 17.5 C7.5 11.5 11.5 8 16.5 8 C20 8 22.5 9.8 24 12.5 C25.5 9.8 28 8 31.5 8 C36.5 8 40.5 11.5 40.5 17.5 C40.5 24 37 32 24 41 Z"/></svg></span><span>想做的<span class="sub2">记下想织的东西</span></span></button>
@@ -295,10 +294,10 @@
     </div>
   </section>
 
-  <!-- 看作品 -->
-  <section class="page" id="page-works">
+  <!-- 展示架（唯一的作品浏览入口） -->
+  <section class="page" id="page-shelf">
     <button class="backbtn" type="button" data-back>← 返回</button>
-    <h2 class="pagetitle">看作品</h2>
+    <h2 class="pagetitle">展示架</h2>
     <button class="btn primary bigbtn" id="addWorkBtn" type="button">＋ 添加作品</button>
     <button class="btn" id="findToggle" type="button" style="margin-bottom:12px">找一找（按名字找作品）</button>
     <div class="toolbar" id="findPanel" style="display:none">
@@ -313,13 +312,6 @@
         <option value="name">按名字</option>
       </select>
     </div>
-    <div id="galleryBox"></div>
-  </section>
-
-  <!-- 展示架 -->
-  <section class="page" id="page-shelf">
-    <button class="backbtn" type="button" data-back>← 返回</button>
-    <h2 class="pagetitle">展示架</h2>
     <div id="shelfBox"></div>
   </section>
 
@@ -504,11 +496,12 @@ function loadImageFile(file){
   });
 }
 function compressImage(img){
-  var maxW = 800, scale = Math.min(1, maxW / img.naturalWidth);
-  var w = Math.round(img.naturalWidth * scale), h = Math.round(img.naturalHeight * scale);
+  var maxDim = 1000;
+  var scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+  var w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale));
   var cv = document.createElement("canvas"); cv.width=w; cv.height=h;
   cv.getContext("2d").drawImage(img, 0, 0, w, h);
-  return cv.toDataURL("image/jpeg", 0.78);
+  return cv.toDataURL("image/jpeg", 0.72);
 }
 function dominantColor(img){
   var w = 80, h = Math.round(80 * img.naturalHeight / Math.max(1,img.naturalWidth)) || 80;
@@ -552,6 +545,37 @@ function hideBanner(){ banner.classList.remove("show"); }
 showBanner("正在连接云端…第一次打开可能要等几秒。");
 
 var state = { works:{}, yarn:{}, wishlist:{}, shopping:{}, tutorials:{}, gifts:{}, meta:{} };
+/* ============ 本地缓存：先显示上次数据，后台再同步 ============ */
+var CACHE_KEY = "bz_cache_v1";
+var CACHE_KEYS = ["works","yarn","wishlist","shopping","tutorials","gifts","meta"];
+var hasCache = false;
+var cacheTimer = null;
+function loadCache(){
+  try {
+    var raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return false;
+    var data = JSON.parse(raw);
+    if (!data || typeof data !== "object") return false;
+    CACHE_KEYS.forEach(function(k){ state[k] = data[k] || {}; });
+    return true;
+  } catch(e){ return false; }
+}
+function saveCacheNow(){
+  try {
+    var snap = { savedAt: Date.now() };
+    CACHE_KEYS.forEach(function(k){ snap[k] = state[k] || {}; });
+    localStorage.setItem(CACHE_KEY, JSON.stringify(snap));
+  } catch(e){
+    /* 快照太大存不下时静默放弃缓存，不影响正常使用 */
+    try { localStorage.removeItem(CACHE_KEY); } catch(_e){}
+  }
+}
+function scheduleSaveCache(){
+  if (cacheTimer) clearTimeout(cacheTimer);
+  cacheTimer = setTimeout(function(){ cacheTimer = null; saveCacheNow(); }, 350);
+}
+hasCache = loadCache();
+if (hasCache){ gotData = true; hideBanner(); }
 var CALC_DEFAULTS = { "围巾":3, "帽子":2, "玩偶":2, "毛衣":10, "毯子":12 };
 
 function seedData(){
@@ -629,6 +653,7 @@ function initCloud(){
       state[key] = snap.val() || {};
       gotData = true;
       hideBanner();
+      scheduleSaveCache();
       if (key === "meta" || key === "works") maybeSeed();
       renderAll();
     }, function(){
@@ -699,7 +724,7 @@ function renderReminders(){
 
 /* ============ 页面切换 ============ */
 function showPage(p){
-  ["home","works","shelf","gifts","yarn","wish","shop","tut"].forEach(function(t){
+  ["home","shelf","gifts","yarn","wish","shop","tut"].forEach(function(t){
     var el = document.getElementById("page-" + t);
     if (el) el.classList.toggle("on", t === p);
   });
@@ -721,7 +746,7 @@ $("#calcToggle").addEventListener("click", function(){
   p.style.display = p.style.display === "none" ? "" : "none";
 });
 
-/* ============ 作品：看作品 / 展示架 / 送给谁了 ============ */
+/* ============ 作品：展示架 / 送给谁了 ============ */
 var giftMode = "person";
 document.querySelectorAll("#giftSeg button").forEach(function(b){
   b.addEventListener("click", function(){
@@ -760,14 +785,6 @@ function thumbHTML(w, glyphSize){
   var c2 = hexForName((w.colors||["奶白"])[1] || (w.colors||["奶白"])[0]);
   return '<div style="position:absolute;inset:0;background:linear-gradient(135deg,' + c1 + ',' + c2 + ')"></div><div class="pat"></div><div class="glyph" style="font-size:' + (glyphSize||"3rem") + '">' + esc(String(w.name||"织").slice(0,1)) + '</div>';
 }
-function workCard(w){
-  var left = remainingOf(w);
-  return '<button type="button" class="card" data-work="' + w._id + '">'
-    + '<span class="thumb">' + thumbHTML(w) + '</span>'
-    + '<span class="body" style="display:block"><span class="name">' + esc(w.name) + '</span>'
-    + '<span class="qtyline" style="display:block">做了 ' + num(w.made) + ' 个 · 送出 ' + giftedQty(w._id) + ' 个 · <span class="left">还剩 ' + left + ' 个</span></span>'
-    + '</span></button>';
-}
 function renderWorks(){
   var list = filteredWorks();
   var catSel = $("#catFilter");
@@ -776,12 +793,12 @@ function renderWorks(){
   var cur = catSel.value;
   catSel.innerHTML = '<option value="">全部分类</option>' + Object.keys(cats).sort().map(function(c){ return '<option' + (c===cur?' selected':'') + '>' + esc(c) + '</option>'; }).join("");
 
-  var g = $("#galleryBox"), s = $("#shelfBox");
+  var s = $("#shelfBox");
   if (!list.length){
-    g.innerHTML = '<div class="empty">还没有作品。<br>点上面「＋ 添加作品」，把织好的东西放进来。</div>';
-    s.innerHTML = '<div class="empty">还没有作品。<br>先去「看作品」里添加，作品会自动摆到架子上。</div>';
+    s.innerHTML = entries(state.works).length
+      ? '<div class="empty">没有找到这样的作品。<br>换个名字或分类再找找看。</div>'
+      : '<div class="empty">还没有作品。<br>点上面「＋ 添加作品」，把织好的东西放进来，就会自动摆到架子上。</div>';
   } else {
-    g.innerHTML = '<div class="grid">' + list.map(workCard).join("") + '</div>';
     var per = window.innerWidth >= 760 ? 4 : 3;
     var rows = "";
     for (var i=0;i<list.length;i+=per){
@@ -806,7 +823,7 @@ function renderShowcase(){
     return num(b.createdAt) - num(a.createdAt);
   });
   if (!list.length){
-    box.innerHTML = '<div class="empty">展示柜还空着。<br>先去「看作品」里添加一件作品，就会摆到这里。</div>';
+    box.innerHTML = '<div class="empty">展示柜还空着。<br>先去「展示架」里添加一件作品，就会摆到这里。</div>';
     return;
   }
   box.innerHTML = '<div class="sc-row">' + list.map(function(w){
@@ -1134,7 +1151,7 @@ hook: "", hours: 0, difficulty: "中等", colors: (w.items||[]).map(function(i){
 tags: w.person? "给" + w.person: "", desc: "", photo: "", likes: 0, fav: false, createdAt: Date.now()
 }).then(function(){
 return dbUpdate("wishlist/" + w._id, { done: true});
-}).then(function(){ toast("已经放进作品里了"); showPage("works");}).catch(function(){});
+}).then(function(){ toast("已经放进作品里了"); showPage("shelf");}).catch(function(){});
 });
 });
 box.querySelectorAll("[data-delwish]").forEach(function(b){
