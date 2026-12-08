@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -28,7 +28,7 @@
       --bad-soft:#4a2224; --warn-soft:#4a3d1e;
     }
   }
-  html{ font-size:100%; }
+  html{ font-size:100%; touch-action:manipulation; }
   html.bigtext{ font-size:125%; }
   *{ box-sizing:border-box; }
   body{
@@ -36,8 +36,12 @@
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
     -webkit-text-size-adjust:100%;
+    touch-action:manipulation;
   }
-  button,[role="button"],select,input,textarea{ font:inherit; }
+  button,[role="button"],select,input,textarea{ font:inherit; touch-action:manipulation; }
+  a,.card,.shelf-item,.sc-item,.menu button,.remind,.checkline{ touch-action:manipulation; }
+  /* 看大图时仍可双指放大细节：详情图保留捏合缩放 */
+  .detailimg,.tutimg{ touch-action:pinch-zoom; }
   button{ min-height:48px; cursor:pointer; }
   button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
   img{ max-width:100%; }
@@ -281,6 +285,7 @@
       <h2>展示柜</h2>
       <div id="showcaseBox"></div>
     </div>
+    <button class="btn primary bigbtn" id="addWorkBtnHome" type="button" style="margin-top:6px">＋ 添加作品</button>
     <nav class="menu">
       <button type="button" data-goto="shelf"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15 H43"/><path d="M5 36 H43"/><rect x="13" y="7" width="7" height="8"/><rect x="28" y="7" width="7" height="8"/><rect x="17" y="28" width="7" height="8"/><rect x="30" y="28" width="7" height="8"/></svg></span><span>展示架<span class="sub2">把作品摆起来看</span></span></button>
       <button type="button" data-goto="yarn"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="16"/><path d="M10 17 Q24 25 38 17"/><path d="M9 26 Q24 34 39 26"/><path d="M17 10 Q23 24 17 38"/></svg></span><span>毛线库存<span class="sub2">每种线还剩多少</span></span></button>
@@ -404,6 +409,9 @@
     <label for="importFile">导入备份文件恢复</label>
     <input type="file" id="importFile" accept=".json,application/json" />
     <p class="hint">导入会覆盖现在的全部内容，导入前请确认文件没选错。</p>
+    <h3 style="margin:20px 0 6px; font-size:1.15rem">找回误删</h3>
+    <p class="hint">手机里会自动留最近 3 份数据快照。要是误删了作品或毛线，点一份快照就能恢复。恢复会覆盖现在云端的全部内容。</p>
+    <div id="snapList"></div>
     <div class="btnrow">
       <button class="btn" id="backupClose" type="button" style="flex:1">关闭</button>
     </div>
@@ -423,6 +431,32 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<script>
+/* 禁止双击放大（iPhone Safari 兜底）：不影响正常滚动、横向滑动和看大图时的双指放大 */
+(function(){
+  "use strict";
+  document.addEventListener("gesturestart", function(e){
+    /* 详情大图上保留双指放大看细节，其余地方阻止手势缩放 */
+    var t = e.target;
+    if (t && t.classList && (t.classList.contains("detailimg") || t.classList.contains("tutimg"))) return;
+    e.preventDefault();
+  }, { passive:false });
+  document.addEventListener("gesturechange", function(e){
+    var t = e.target;
+    if (t && t.classList && (t.classList.contains("detailimg") || t.classList.contains("tutimg"))) return;
+    e.preventDefault();
+  }, { passive:false });
+  var lastTouchEnd = 0;
+  document.addEventListener("touchend", function(e){
+    var now = Date.now();
+    if (now - lastTouchEnd <= 300){
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, { passive:false });
+  document.addEventListener("dblclick", function(e){ e.preventDefault(); }, { passive:false });
+})();
+</script>
 <script>
 (function(){
 "use strict";
@@ -569,6 +603,7 @@ function saveCacheNow(){
     /* 快照太大存不下时静默放弃缓存，不影响正常使用 */
     try { localStorage.removeItem(CACHE_KEY); } catch(_e){}
   }
+  pushSnapshot();
 }
 function scheduleSaveCache(){
   if (cacheTimer) clearTimeout(cacheTimer);
@@ -576,6 +611,66 @@ function scheduleSaveCache(){
 }
 hasCache = loadCache();
 if (hasCache){ gotData = true; hideBanner(); }
+/* ============ 本地快照：数据有变化时自动留最近 3 份，误删可一键找回 ============ */
+var SNAP_KEY = "bz_snaps_v1";
+function readSnaps(){
+  try {
+    var s = JSON.parse(localStorage.getItem(SNAP_KEY) || "[]");
+    return Array.isArray(s) ? s : [];
+  } catch(e){ return []; }
+}
+function pushSnapshot(){
+  if (!gotData) return;
+  try {
+    var data = {};
+    CACHE_KEYS.forEach(function(k){ data[k] = state[k] || {}; });
+    var str = JSON.stringify(data);
+    var snaps = readSnaps();
+    if (snaps.length && JSON.stringify(snaps[0].data) === str) return;
+    snaps.unshift({ at: Date.now(), data: data });
+    snaps = snaps.slice(0, 3);
+    while (snaps.length){
+      try { localStorage.setItem(SNAP_KEY, JSON.stringify(snaps)); return; }
+      catch(e){ snaps.pop(); /* 容量不够就少留一份，再试 */ }
+    }
+    try { localStorage.removeItem(SNAP_KEY); } catch(_e){}
+  } catch(e){ /* 存不下就静默放弃，不影响正常使用 */ }
+}
+function fmtSnapTime(ts){
+  var d = new Date(ts);
+  return (d.getMonth()+1) + "月" + d.getDate() + "日 " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+function renderSnaps(){
+  var box = $("#snapList");
+  if (!box) return;
+  var snaps = readSnaps();
+  if (!snaps.length){
+    box.innerHTML = '<p class="hint">还没有自动快照。平时用一用，数据有变化时会自动留。</p>';
+    return;
+  }
+  box.innerHTML = snaps.map(function(s, i){
+    var cnt = (s.data && s.data.works) ? Object.keys(s.data.works).length : 0;
+    return '<div class="checkline"><span>' + fmtSnapTime(s.at) + ' 的数据（作品 ' + cnt + ' 件）</span>'
+      + '<button class="btn small" type="button" data-snap="' + i + '" style="flex:none">恢复这一份</button></div>';
+  }).join("");
+  box.querySelectorAll("[data-snap]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var s = readSnaps()[parseInt(b.getAttribute("data-snap"), 10)];
+      if (!s) return;
+      askConfirm("恢复到 " + fmtSnapTime(s.at) + " 的数据吗？恢复会覆盖现在云端的全部内容，现在较新的改动会被换掉，确定恢复吗？", function(){
+        if (!db){ toast("云端还没连上，稍等一下"); return; }
+        var payload = {};
+        CACHE_KEYS.forEach(function(k){ payload[k] = (s.data && s.data[k]) || {}; });
+        payload.meta = Object.assign({}, payload.meta || {}, { initialized: true });
+        db.ref().update(payload).then(function(){
+          toast("已经恢复好了");
+          $("#backupMask").classList.remove("show");
+          refreshScrollLock();
+        }).catch(function(){ toast("恢复失败，云端还没连上"); });
+      });
+    });
+  });
+}
 var CALC_DEFAULTS = { "围巾":3, "帽子":2, "玩偶":2, "毛衣":10, "毯子":12 };
 
 function seedData(){
@@ -869,7 +964,9 @@ function renderGifts(){
   }
   box.querySelectorAll("[data-delgift]").forEach(function(b){
     b.addEventListener("click", function(){
-      askConfirm("删掉这一条？", function(){ dbRemove("gifts/" + b.getAttribute("data-delgift")).then(function(){ toast("已删除"); }); });
+      var g = state.gifts[b.getAttribute("data-delgift")];
+      var label = g ? ("「" + g.workName + "」送给" + g.person + "的这一条") : "这一条";
+      askConfirm("删掉" + label + "送出记录吗？删了就找不回来了。", function(){ dbRemove("gifts/" + b.getAttribute("data-delgift")).then(function(){ toast("已删除"); }); });
     });
   });
 }
@@ -935,6 +1032,11 @@ var formCleanup = null;
 function openForm(html, onOpen){
 var sheet = $("#formSheet");
 sheet.innerHTML = html;
+/* 填数字的地方自动弹数字键盘：整数用 numeric，带小数用 decimal */
+sheet.querySelectorAll('input[type="number"]').forEach(function(inp){
+var st = inp.getAttribute("step");
+inp.setAttribute("inputmode", (st && st !== "1") ? "decimal" : "numeric");
+});
 $("#formMask").classList.add("show");
 refreshScrollLock();
 $("#formMask").scrollTop = 0;
@@ -1021,6 +1123,7 @@ return null;
 });
 }
 $("#addWorkBtn").addEventListener("click", function(){ openWorkForm(null);});
+$("#addWorkBtnHome").addEventListener("click", function(){ openWorkForm(null);});
 
 /* ============ 送出表单 ============ */
 function openGiftForm(w){
@@ -1155,7 +1258,10 @@ return dbUpdate("wishlist/" + w._id, { done: true});
 });
 });
 box.querySelectorAll("[data-delwish]").forEach(function(b){
-b.addEventListener("click", function(){ askConfirm("删掉这条想做记录？", function(){ dbRemove("wishlist/" + b.getAttribute("data-delwish")); }); });
+b.addEventListener("click", function(){
+var w = state.wishlist[b.getAttribute("data-delwish")];
+askConfirm("删掉想做的「" + (w ? w.name : "") + "」吗？删了就找不回来了。", function(){ dbRemove("wishlist/" + b.getAttribute("data-delwish")); });
+});
 });
 renderCalc();
 }
@@ -1164,7 +1270,7 @@ var yarnNames = entries(state.yarn).map(function(y){ return y.name;});
 var colorOpts = (yarnNames.length? yarnNames: COLOR_TABLE.map(function(c){ return c[0];})).map(function(n){ return '<option>' + esc(n) + '</option>';}).join("");
 function itemRow(){
 return '<div class="witem" style="display:flex; gap:8px; margin-top:8px"><select class="wi_color" style="flex:1; min-width:0; border:1.5px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); padding:10px">' + colorOpts + '</select>'
-+ '<input class="wi_qty" type="number" min="0" step="0.5" value="2" style="width:84px; flex:none" /><span style="align-self:center; font-weight:700; flex:none">团</span></div>';
++ '<input class="wi_qty" type="number" inputmode="decimal" min="0" step="0.5" value="2" style="width:84px; flex:none" /><span style="align-self:center; font-weight:700; flex:none">团</span></div>';
 }
 openForm(
 '<h2>添加想做的</h2>'
@@ -1201,7 +1307,7 @@ function renderCalc(){
 var refs = calcRefs();
 var box = $("#calcRefs");
 box.innerHTML = Object.keys(refs).map(function(k){
-return '<span style="font-weight:700">' + esc(k) + ' 大约用（团）</span><input type="number" min="0" step="1" data-ref="' + esc(k) + '" value="' + num(refs[k]) + '" />';
+return '<span style="font-weight:700">' + esc(k) + ' 大约用（团）</span><input type="number" inputmode="numeric" min="0" step="1" data-ref="' + esc(k) + '" value="' + num(refs[k]) + '" />';
 }).join("");
 box.querySelectorAll("[data-ref]").forEach(function(inp){
 inp.addEventListener("change", function(){
@@ -1248,7 +1354,11 @@ document.querySelectorAll("[data-shopchk]").forEach(function(c){
 c.addEventListener("change", function(){ dbUpdate("shopping/" + c.getAttribute("data-shopchk"), { done: c.checked});});
 });
 document.querySelectorAll("[data-shopdel]").forEach(function(b){
-b.addEventListener("click", function(e){ e.preventDefault(); dbRemove("shopping/" + b.getAttribute("data-shopdel"));});
+b.addEventListener("click", function(e){
+e.preventDefault();
+var it = state.shopping[b.getAttribute("data-shopdel")];
+askConfirm("删掉要买的「" + (it ? it.text : "") + "」吗？", function(){ dbRemove("shopping/" + b.getAttribute("data-shopdel")); });
+});
 });
 }
 $("#addShopBtn").addEventListener("click", function(){
@@ -1302,7 +1412,10 @@ return '<div class="row">'
 + '</div></div>';
 }).join("");
 box.querySelectorAll("[data-deltut]").forEach(function(b){
-b.addEventListener("click", function(){ askConfirm("删掉这条教程？", function(){ dbRemove("tutorials/" + b.getAttribute("data-deltut")); }); });
+b.addEventListener("click", function(){
+var t = state.tutorials[b.getAttribute("data-deltut")];
+askConfirm("删掉教程「" + (t ? t.title : "") + "」吗？删了就找不回来了。", function(){ dbRemove("tutorials/" + b.getAttribute("data-deltut")); });
+});
 });
 }
 $("#tutCatFilter").addEventListener("change", renderTut);
@@ -1343,7 +1456,7 @@ try { localStorage.setItem("bz_bigtext", on? "1": "0");} catch(e){}
 });
 
 /* ============ 备份 / 恢复 ============ */
-$("#backupBtn").addEventListener("click", function(){ $("#backupMask").classList.add("show"); refreshScrollLock(); });
+$("#backupBtn").addEventListener("click", function(){ renderSnaps(); $("#backupMask").classList.add("show"); refreshScrollLock(); });
 $("#backupClose").addEventListener("click", function(){ $("#backupMask").classList.remove("show"); refreshScrollLock(); });
 $("#backupMask").addEventListener("click", function(e){ if (e.target === this){ this.classList.remove("show"); refreshScrollLock(); } });
 $("#exportBtn").addEventListener("click", function(){
